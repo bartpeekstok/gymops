@@ -9,6 +9,10 @@
 .primary:hover { background: var(--mint-deep); }
 .primary strong { font-size: 18px; font-weight: 700; line-height: 1.25; }
 .primary span { font-size: 13.5px; line-height: 1.4; color: rgba(255,255,255,.85); }
+.webinar { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: var(--r-lg); background: #fff; color: var(--ink); text-decoration: none; }
+.webinar:hover { background: #f1f3f5; }
+.webinar strong { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.webinar span { font-size: 13.5px; line-height: 1.4; color: rgba(10,10,15,.72); }
 .link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 15px 18px; border-radius: var(--r-md); background: var(--surface-dark-2); border: 1px solid var(--border-on-dark); color: #fff; text-decoration: none; transition: border-color .15s, background .15s; }
 .link:hover { border-color: rgba(255,255,255,.3); background: #1a1a23; }
 .link strong { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.3; }
