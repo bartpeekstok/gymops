@@ -3,8 +3,12 @@ import { ArrowRight, CalendarCheck, Globe, Map, MessageCircle, Mic, Tag, Users }
 import s from "./bio.module.css";
 
 // Link in bio voor Instagram en LinkedIn: één scherm, de routekaart bovenaan.
-// Nieuwe link erbij: een regel in LINKS. Een link die nog niet bestaat (zoals
-// de webinar-registratie) blijft op null tot hij er is.
+// Nieuwe link erbij: een regel in LINKS. Loopt er een webinar, dan staat de
+// aanmelding daarboven (de reels verwijzen naar "de link in bio"); na afloop
+// verdwijnt dat blok vanzelf.
+
+// Elk uur opnieuw opbouwen, zodat het webinarblok na afloop vanzelf weggaat.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "GymOps: links",
@@ -14,7 +18,12 @@ export const metadata: Metadata = {
 
 const WHATSAPP = "https://wa.me/31722340231?text=" + encodeURIComponent("Hi, ik kom via de link in de bio. ");
 const DEMO = "https://links.gymops.nl/widget/booking/9peD9aOwQ1sN9F4gOhev";
-const WEBINAR: string | null = null; // registratiepagina webinar 2 december: zet de link hier zodra hij bestaat
+const WEBINAR = {
+  href: "/webinar",
+  titel: "Gratis webinar: donderdag 10 december, 12:30",
+  sub: "Online via Google Meet. Meld je hier aan.",
+  tot: Date.parse("2026-12-10T13:30:00+01:00"), // einde van het webinar
+};
 
 type Link = { href: string; titel: string; sub: string; icon: React.ReactNode; extern?: boolean };
 
@@ -24,7 +33,6 @@ const LINKS: { kop: string; items: Link[] }[] = [
     items: [
       { href: DEMO, titel: "Plan een demo van 30 minuten", sub: "Bart of Jeroen laat zien hoe het bij jouw gym werkt.", icon: <CalendarCheck size={20} aria-hidden="true" />, extern: true },
       { href: WHATSAPP, titel: "App met Jeroen of Bart", sub: "Gewoon een vraag? Stuur een WhatsApp.", icon: <MessageCircle size={20} aria-hidden="true" />, extern: true },
-      ...(WEBINAR ? [{ href: WEBINAR, titel: "Webinar 2 december, 12:30", sub: "De eerste 90 dagen van een lid. Gratis, online.", icon: <Users size={20} aria-hidden="true" />, extern: true }] : []),
     ],
   },
   {
@@ -39,6 +47,7 @@ const LINKS: { kop: string; items: Link[] }[] = [
 ];
 
 export default function Page() {
+  const toonWebinar = Date.now() < WEBINAR.tot;
   return (
     <main className={s.page}>
       <div className={s.inner}>
@@ -48,6 +57,16 @@ export default function Page() {
             <b>Van lead tot ex-lid, één systeem.</b> Gerund door twee gym-eigenaren.
           </p>
         </header>
+
+        {toonWebinar && (
+          <a className={s.webinar} href={WEBINAR.href}>
+            <strong>
+              <Users size={18} aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: 8 }} />
+              {WEBINAR.titel}
+            </strong>
+            <span>{WEBINAR.sub}</span>
+          </a>
+        )}
 
         <a className={s.primary} href="/routekaart">
           <strong>
