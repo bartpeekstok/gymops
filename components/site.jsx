@@ -3345,9 +3345,11 @@ const WB = {
     title: 'Twee banen,',
     accent: 'één salaris',
     sub: 'Zo kom je als gym-eigenaar uit de operatie. Je bent coach én ondernemer. Wie jou wil vervangen, heeft twee mensen nodig.',
+    // De reels beloven "de eerste 90 dagen van een lid": deze zin legt de brug naar de titel.
+    brug: 'Je komt er pas uit als nieuwe leden ook blijven zonder dat jij er zelf bovenop zit. Daarom lopen we de eerste 90 dagen van een lid met je door.',
     feiten: [
       { icon: 'calendar', label: 'Donderdag 10 december 2026' },
-      { icon: 'clock', label: '12:30 uur, 60 minuten' },
+      { icon: 'clock', label: '12:30 uur, 45 minuten en daarna vragen' },
       { icon: 'video', label: 'Online via Google Meet' },
     ],
   },
@@ -3374,7 +3376,7 @@ const WB = {
   voorbereiding: {
     eyebrow: 'Kom voorbereid',
     title: 'Dit is geen webinar om naar te luisteren. Je rekent mee.',
-    body: 'Zonder je eigen cijfers kun je niet meerekenen. Leg ze vooraf klaar, dan weet je na een uur waar jouw gym staat.',
+    body: 'Zonder je eigen cijfers kun je niet meerekenen. Leg ze vooraf klaar, dan weet je na afloop waar jouw gym staat.',
     kop: 'Leg deze cijfers klaar',
     punten: [
       'Wat je jezelf per maand betaalt',
@@ -3414,7 +3416,7 @@ const WB = {
     uitlegKnop: 'Download de uitleg (pdf)',
     uitlegUrl: '/downloads/gymops-webinar-zeven-cijfers.pdf',
     slotTitel: 'Donderdag 10 december om 12:30 uur.',
-    slotTekst: 'Online via Google Meet, 60 minuten. Aanmelden kost je een halve minuut.',
+    slotTekst: 'Online via Google Meet. 45 minuten, daarna tijd voor vragen. Aanmelden kost je een halve minuut.',
     fout: 'Aanmelden is niet gelukt. Probeer het opnieuw of stuur ons een bericht via WhatsApp.',
   },
 };
@@ -3569,6 +3571,7 @@ function Webinar() {
             {H.title} <span style={{ color: 'var(--mint-light)' }}>{H.accent}</span>
           </h1>
           <p data-reveal style={{ fontSize: m ? 17 : 19, lineHeight: 1.6, color: 'rgba(255,255,255,.74)', maxWidth: 600, margin: '22px auto 0' }}>{H.sub}</p>
+          <p data-reveal style={{ fontSize: m ? 16 : 18, lineHeight: 1.55, color: '#fff', fontWeight: 600, maxWidth: 600, margin: '14px auto 0' }}>{H.brug}</p>
           <ul data-reveal style={{ listStyle: 'none', margin: m ? '28px auto 0' : '32px auto 0', padding: 0, display: 'flex', flexDirection: m ? 'column' : 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: m ? 12 : '12px 32px' }}>
             {H.feiten.map((f, i) => (
               <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 600, color: '#fff' }}>
