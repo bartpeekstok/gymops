@@ -3722,7 +3722,7 @@ const WC = {
     eyebrow: 'Webinar · donderdag 10 december, 12:30 uur',
     title: 'Vul je zeven cijfers in',
     sub: 'In het webinar Twee banen, één salaris reken je mee met de cijfers van je eigen gym. Vul ze hier in en je ziet direct je drie getallen.',
-    prive: 'Alles rekent in je eigen browser. Er wordt niets verstuurd of opgeslagen.',
+    prive: 'Je cijfers rekenen alleen in je eigen browser. Ze worden niet verstuurd en niet opgeslagen.',
   },
   afspraken: {
     kop: 'Drie afspraken vooraf',
