@@ -10,6 +10,7 @@ import { icons } from 'lucide-react';
 import { GO, GOP } from '@/lib/site-data';
 import { STARTEN } from '@/lib/start-content';
 import { BOOKING_SYSTEMS } from '@/lib/booking-systems';
+import { CIJFER_VELDEN, VOORBEELD, LEGE_INVOER, NODIG, kies, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen } from '@/lib/webinar-cijfers';
 import BookingCalendar from './BookingCalendar';
 import PodcastFragment from '@/components/PodcastFragment';
 import ProductVoorbeeld from '@/components/ProductVoorbeeld';
@@ -3415,6 +3416,8 @@ const WB = {
     klaarTekst: 'Je ontvangt de link voor Google Meet per mail en WhatsApp. Leg vooraf je zeven cijfers klaar. In de uitleg staat per cijfer hoe je het uitrekent. Tot donderdag 10 december om 12:30 uur.',
     uitlegKnop: 'Download de uitleg (pdf)',
     uitlegUrl: '/downloads/gymops-webinar-zeven-cijfers.pdf',
+    cijfersKnop: 'Vul je cijfers online in',
+    cijfersUrl: '/webinar/cijfers',
     slotTitel: 'Donderdag 10 december om 12:30 uur.',
     slotTekst: 'Online via Google Meet. 45 minuten, daarna tijd voor vragen. Aanmelden kost je een halve minuut.',
     fout: 'Aanmelden is niet gelukt. Probeer het opnieuw of stuur ons een bericht via WhatsApp.',
@@ -3505,6 +3508,7 @@ function WebinarFormModal() {
               <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.025em', color: 'var(--ink)', marginTop: 16 }}>{F.klaarTitel}</div>
               <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--fg2)', margin: '10px 0 20px' }}>{F.klaarTekst}</p>
               <a href={F.uitlegUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>{F.uitlegKnop}<Icon data-lucide="download"></Icon></a>
+              <a href={F.cijfersUrl} className="btn btn-outline" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}>{F.cijfersKnop}<Icon data-lucide="calculator"></Icon></a>
               <button type="button" className="btn btn-outline" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} onClick={close}>Sluiten</button>
             </div>
           ) : (
@@ -3704,6 +3708,275 @@ function Webinar() {
 }
 
 function WebinarPage() { return (<React.Fragment><Nav /><Webinar /><CtaFooter noCta /><WebinarFormModal /></React.Fragment>); }
+
+/* ============================ Webinar: cijfers invullen ============================ */
+/* Invulpagina bij het webinar, op /webinar/cijfers. Vervangt het invulblad uit
+   de pdf: deelnemers vullen hun zeven cijfers in en zien hun drie getallen
+   bij elke toetsaanslag meerekenen.
+   Bewust zonder formulier, opslag of verzending: alles blijft in de browser
+   en is weg na verversen. De rekenregels en de voorbeeldcijfers staan in
+   lib/webinar-cijfers.ts. De koppen en omschrijvingen van de drie getallen
+   komen uit WB.getallen, zodat deze pagina en /webinar gelijk blijven. */
+const WC = {
+  hero: {
+    eyebrow: 'Webinar · donderdag 10 december, 12:30 uur',
+    title: 'Vul je zeven cijfers in',
+    sub: 'In het webinar Twee banen, één salaris reken je mee met de cijfers van je eigen gym. Vul ze hier in en je ziet direct je drie getallen.',
+    prive: 'Je cijfers rekenen alleen in je eigen browser. Ze worden niet verstuurd en niet opgeslagen.',
+  },
+  afspraken: {
+    kop: 'Drie afspraken vooraf',
+    punten: [
+      'Reken per maand en neem het gemiddelde van de laatste drie maanden.',
+      'Van week naar maand: vermenigvuldig met 4,33.',
+      'Alle bedragen exclusief btw.',
+    ],
+    voet: 'Je hebt geen perfecte administratie nodig. Een eerlijke schatting is genoeg.',
+  },
+  salaris: {
+    vormen: [
+      { vorm: 'Heb je een bv:', tekst: 'vul de managementfee in die naar je persoonlijke holding gaat.' },
+      { vorm: 'Heb je een eenmanszaak of vof:', tekst: 'vul al je privé-opnames in. Tel de laatste drie maanden op en deel door drie. Betaalt je zaak ook jouw belasting? Tel die erbij.' },
+    ],
+    kader: 'Reken met een bedrag dat past bij wat je verdient. Neem je te veel op, dan zakt je eigen vermogen. Twijfel je? Vraag het je boekhouder.',
+    nadruk: 'Dit is je operationele loon: wat je krijgt voor het werk dat je in de gym doet. Het is geen winst.',
+  },
+  chip: { eigen: 'Jouw cijfer', voorbeeld: 'Voorbeeld' },
+  voorbeeldHint: 'Dit is een voorbeeld. Vul nog in:',
+  uurloon: {
+    nul: 'Je uren zijn samen 0. Vul je uren in, dan zie je je uurloon.',
+  },
+  omzet: {
+    nul: 'Je aantal lessen is 0. Vul je lessen in, dan zie je je omzet per les.',
+  },
+  vervangen: {
+    uren: 'Dit getal rekent ook met je uren uit cijfer 2.',
+    lessen: 'Jouw lessen',
+    eromheen: 'Het werk eromheen',
+    geenSalaris: 'Vul cijfer 1 in, dan zie je het verschil met wat je jezelf betaalt.',
+    aanname: 'Zo rekenen we: een les telt als één uur. Het werk eromheen rekenen we tegen hetzelfde bedrag als een les.',
+  },
+  later: {
+    kop: 'Nog twee cijfers',
+    sub: 'Deze twee tellen niet mee in de drie getallen. Vul ze wel in, dan heb je ze bij de hand tijdens het webinar.',
+    nootKop: 'Ook handig om te weten:',
+    noot: 'hoeveel leden nog op een oud tarief zitten en wanneer je prijs voor het laatst omhoog ging.',
+  },
+  samen: {
+    kop: 'Je drie getallen op een rij',
+    nul: 'Nog niet te berekenen',
+    tip: 'Wil je je cijfers bewaren? Maak een schermafbeelding. Na het verversen van de pagina zijn ze weg.',
+  },
+  papier: { vraag: 'Liever op papier?', link: 'Download de PDF' },
+};
+
+const wcVeld = (key) => CIJFER_VELDEN.find((v) => v.key === key);
+/* "a", "a en b", "a, b en c" */
+const wcOpsomming = (items) => (items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' en ' + items[items.length - 1]);
+const wcUren = (n) => invoerGetal(n, false) + ' uur';
+
+/* Eén invulvak: nummer en titel uit de pdf, korte uitleg, voorbeeldcijfer als
+   grijze placeholder. Tekstveld met een numeriek toetsenbord en een eigen
+   lezer, omdat type="number" "2.400" als 2,4 kan lezen. */
+function WcVeld({ veld, waarde, onChange, children }) {
+  const n = leesGetal(waarde);
+  const fout = n !== null && Number.isNaN(n);
+  const id = 'wc-' + veld.key;
+  const voorbeeld = invoerGetal(VOORBEELD[veld.key], veld.euro);
+  return (
+    <div>
+      <label className="wc-veld-label" htmlFor={id}><span className="wc-nr" aria-hidden="true">{veld.nr}</span><span>{veld.label}</span></label>
+      <p className="wc-uitleg" id={id + '-uitleg'}>{veld.uitleg}</p>
+      {children}
+      <div className={'wc-invoer' + (fout ? ' is-fout' : '')}>
+        {veld.euro && <span className="wc-euro" aria-hidden="true">€</span>}
+        <input id={id} type="text" inputMode="decimal" autoComplete="off" autoCorrect="off" spellCheck={false}
+          placeholder={'bijv. ' + voorbeeld} value={waarde} onChange={onChange}
+          aria-describedby={id + '-uitleg ' + id + '-eenheid'} aria-invalid={fout || undefined} />
+        <span className="wc-eenheid" id={id + '-eenheid'}>{veld.eenheid}</span>
+      </div>
+      {fout && <p className="wc-fout" role="alert">Dit lezen we niet als getal. Typ alleen cijfers, bijvoorbeeld {voorbeeld}.</p>}
+    </div>
+  );
+}
+
+/* Uitkomst onder de invulvakken. Zolang een benodigd vak leeg is, staat hier
+   het voorbeeld, met het label Voorbeeld en de vakken die nog ontbreken. */
+function WcUitkomst({ eigen, ontbreekt, voet, children }) {
+  return (
+    <div className={'wc-uitkomst' + (eigen ? ' is-eigen' : '')}>
+      <span className={'wc-chip ' + (eigen ? 'wc-chip-eigen' : 'wc-chip-voorbeeld')}>{eigen ? WC.chip.eigen : WC.chip.voorbeeld}</span>
+      {children}
+      {!eigen && <p className="wc-hint">{WC.voorbeeldHint} <strong>{wcOpsomming(ontbreekt.map((k) => wcVeld(k).kort))}</strong>.</p>}
+      {voet}
+    </div>
+  );
+}
+
+function WcBlokKop({ getal }) {
+  return (
+    <div className="wc-blok-kop">
+      <div className="wc-getal">Getal {getal.num}</div>
+      <h2>{getal.title}</h2>
+      <p>{getal.body}</p>
+    </div>
+  );
+}
+
+/* Jou vervangen naast wat je jezelf betaalt (cijfer 1). */
+function wcVergelijk(totaal, salaris, eigen) {
+  const verschil = Math.round(totaal - salaris);
+  const begin = eigen
+    ? 'Je betaalt jezelf ' + invoerBedrag(salaris) + ' per maand. Jou vervangen kost '
+    : 'In het voorbeeld betaalt de eigenaar zichzelf ' + invoerBedrag(salaris) + ' per maand. Vervangen kost ';
+  if (verschil === 0) return begin + 'evenveel.';
+  if (verschil < 0) return begin + bedrag(-verschil) + ' minder.';
+  return begin + bedrag(verschil) + ' meer. ' + (eigen ? 'Je gym draait' : 'Die gym draait') + ' op uren die niemand betaalt.';
+}
+
+function WebinarCijfers() {
+  useLucide();
+  const [invoer, setInvoer] = useState(LEGE_INVOER);
+  const zet = (key) => (e) => { const tekst = e.target.value; setInvoer((oud) => ({ ...oud, [key]: tekst })); };
+  const vak = (key, extra) => <WcVeld veld={wcVeld(key)} waarde={invoer[key]} onChange={zet(key)}>{extra}</WcVeld>;
+  const G = WB.getallen.items;
+
+  /* Per getal: je eigen cijfers als alle benodigde vakken gevuld zijn, anders het voorbeeld. */
+  const u = kies(invoer, NODIG.uurloon);
+  const uur = uurloon(u.c);
+  const o = kies(invoer, NODIG.omzetPerLes);
+  const les = omzetPerLes(o.c);
+  const v = kies(invoer, NODIG.vervangen);
+  const verv = jouVervangen(v.c);
+  const eigenSalaris = leesGetal(invoer.salaris);
+  const salaris = !v.eigen ? VOORBEELD.salaris : (eigenSalaris !== null && !Number.isNaN(eigenSalaris) ? eigenSalaris : null);
+
+  const samen = [
+    { titel: G[0].title, eigen: u.eigen, waarde: uur.perUur === null ? null : bedrag(uur.perUur, 2), eenheid: 'per uur' },
+    { titel: G[1].title, eigen: o.eigen, waarde: les.perLes === null ? null : bedrag(les.perLes, 2), eenheid: 'per les' },
+    { titel: G[2].title, eigen: v.eigen, waarde: bedrag(verv.totaal), eenheid: 'per maand' },
+  ];
+
+  return (
+    <React.Fragment>
+      <section className="wc-hero">
+        <HeaderBg />
+        <div className="wc-hero-in">
+          <div className="eyebrow eyebrow-dark">{WC.hero.eyebrow}</div>
+          <h1>{WC.hero.title}</h1>
+          <p className="wc-hero-sub">{WC.hero.sub}</p>
+          <p className="wc-prive"><Icon data-lucide="lock" aria-hidden="true"></Icon><span>{WC.hero.prive}</span></p>
+        </div>
+      </section>
+
+      <section className="wc-main">
+        <div className="wc-kolom">
+          <div className="card wc-afspraken">
+            <div className="wc-afspraken-kop">{WC.afspraken.kop}</div>
+            <ul>
+              {WC.afspraken.punten.map((pt, i) => (
+                <li key={i}><Icon data-lucide="check" aria-hidden="true"></Icon><span>{pt}</span></li>
+              ))}
+            </ul>
+            <p>{WC.afspraken.voet}</p>
+          </div>
+
+          {/* Getal 1: jouw uurloon = cijfer 1 gedeeld door cijfer 2 (lessen plus werk eromheen) */}
+          <div className="card wc-blok">
+            <WcBlokKop getal={G[0]} />
+            <div className="wc-velden">
+              {vak('salaris', (
+                <div className="wc-vormen">
+                  <ul>
+                    {WC.salaris.vormen.map((s, i) => <li key={i}><strong>{s.vorm}</strong> {s.tekst}</li>)}
+                  </ul>
+                  <p>{WC.salaris.kader}</p>
+                  <p>{WC.salaris.nadruk}</p>
+                </div>
+              ))}
+              {vak('urenLessen')}
+              {vak('urenEromheen')}
+            </div>
+            <WcUitkomst eigen={u.eigen} ontbreekt={u.ontbreekt}>
+              {uur.perUur === null ? <p className="wc-nul">{WC.uurloon.nul}</p> : (
+                <React.Fragment>
+                  <div className="wc-waarde" aria-live="polite">{bedrag(uur.perUur, 2)} <small>per uur</small></div>
+                  <p className="wc-som">{invoerBedrag(u.c.salaris)} ÷ {wcUren(uur.uren)} ({invoerGetal(u.c.urenLessen, false)} + {invoerGetal(u.c.urenEromheen, false)})</p>
+                </React.Fragment>
+              )}
+            </WcUitkomst>
+          </div>
+
+          {/* Getal 2: omzet per les = cijfer 3 gedeeld door cijfer 4 */}
+          <div className="card wc-blok">
+            <WcBlokKop getal={G[1]} />
+            <div className="wc-velden">
+              {vak('omzet')}
+              {vak('lessen')}
+            </div>
+            <WcUitkomst eigen={o.eigen} ontbreekt={o.ontbreekt}>
+              {les.perLes === null ? <p className="wc-nul">{WC.omzet.nul}</p> : (
+                <React.Fragment>
+                  <div className="wc-waarde" aria-live="polite">{bedrag(les.perLes, 2)} <small>per les</small></div>
+                  <p className="wc-som">{invoerBedrag(o.c.omzet)} ÷ {invoerGetal(o.c.lessen, false)} lessen</p>
+                </React.Fragment>
+              )}
+            </WcUitkomst>
+          </div>
+
+          {/* Getal 3: jou vervangen = (uren lessen + uren werk eromheen) keer cijfer 5 */}
+          <div className="card wc-blok">
+            <WcBlokKop getal={G[2]} />
+            <div className="wc-velden">
+              {vak('coachPerLes', <p className="wc-uitleg">{WC.vervangen.uren}</p>)}
+            </div>
+            <WcUitkomst eigen={v.eigen} ontbreekt={v.ontbreekt} voet={<p className="wc-aanname">{WC.vervangen.aanname}</p>}>
+              <div className="wc-waarde" aria-live="polite">{bedrag(verv.totaal)} <small>per maand</small></div>
+              <dl className="wc-regels">
+                <div><dt>{WC.vervangen.lessen}</dt><dd>{wcUren(v.c.urenLessen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.lessen)}</dd></div>
+                <div><dt>{WC.vervangen.eromheen}</dt><dd>{wcUren(v.c.urenEromheen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.eromheen)}</dd></div>
+              </dl>
+              <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(verv.totaal, salaris, v.eigen)}</p>
+            </WcUitkomst>
+          </div>
+
+          {/* Cijfer 6 en 7: wel invullen, tellen niet mee in de drie getallen */}
+          <div className="card wc-blok">
+            <div className="wc-blok-kop">
+              <h2>{WC.later.kop}</h2>
+              <p>{WC.later.sub}</p>
+            </div>
+            <div className="wc-velden">
+              {vak('perLid')}
+              {vak('aanvragen')}
+            </div>
+            <p className="wc-noot"><strong>{WC.later.nootKop}</strong> {WC.later.noot}</p>
+          </div>
+
+          <div className="wc-samen">
+            <h2>{WC.samen.kop}</h2>
+            {samen.map((r, i) => (
+              <div key={i} className="wc-samen-rij">
+                <div>
+                  <span className="wc-samen-titel">{r.titel}</span>
+                  <span className={'wc-samen-label' + (r.eigen ? ' is-eigen' : '')}>{r.eigen ? WC.chip.eigen : WC.chip.voorbeeld}</span>
+                </div>
+                <div className={'wc-samen-waarde' + (r.eigen ? ' is-eigen' : '')}>
+                  {r.waarde === null ? <small>{WC.samen.nul}</small> : <React.Fragment>{r.waarde}<small>{r.eenheid}</small></React.Fragment>}
+                </div>
+              </div>
+            ))}
+            <p className="wc-samen-tip"><Icon data-lucide="camera" aria-hidden="true"></Icon><span>{WC.samen.tip}</span></p>
+          </div>
+
+          <p className="wc-papier">{WC.papier.vraag} <a href={WB.form.uitlegUrl} target="_blank" rel="noopener noreferrer">{WC.papier.link}<Icon data-lucide="download" aria-hidden="true"></Icon></a></p>
+        </div>
+      </section>
+    </React.Fragment>
+  );
+}
+
+function WebinarCijfersPage() { return (<React.Fragment><Nav /><WebinarCijfers /><CtaFooter noCta /></React.Fragment>); }
 
 /* Kort blok op de homepage: verwijst naar de mentorschap-pagina. */
 function MentorTeaser() {
@@ -4650,4 +4923,4 @@ function HomeNieuwPage() {
 }
 
 
-export { Home, LeadopvolgingPage, LedenervaringPage, TeamAansturingPage, WebsitePage, PrijzenPage, KlantenPage, OverOnsPage, PrivacyPage, HomeNieuwPage, MentorschapPage, WebinarPage };
+export { Home, LeadopvolgingPage, LedenervaringPage, TeamAansturingPage, WebsitePage, PrijzenPage, KlantenPage, OverOnsPage, PrivacyPage, HomeNieuwPage, MentorschapPage, WebinarPage, WebinarCijfersPage };

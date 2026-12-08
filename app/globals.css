@@ -710,3 +710,113 @@ details[open] .faq-chev { transform: rotate(180deg); }
   .podcast-proof-bridge { font-size: 15px; }
   .podcast-proof-media { max-width: 260px; justify-self: center; }
 }
+
+/* ---------- webinar: cijfers invullen (/webinar/cijfers) ---------- */
+/* Mobiel eerst: deelnemers openen deze pagina tijdens het webinar via een
+   QR-code. De indeling staat daarom in css en niet in useIsMobile, zodat de
+   telefoonweergave er bij de eerste paint al staat. */
+.wc-hero { position: relative; overflow: hidden; background: var(--ink); color: #fff; }
+.wc-hero-in { position: relative; max-width: 720px; margin: 0 auto; padding: 104px 20px 34px; text-align: center; }
+.wc-hero .eyebrow { font-size: 12.5px; margin-bottom: 12px; }
+.wc-hero h1 { font-size: clamp(30px, 8vw, 54px); line-height: 1.06; color: #fff; margin: 0; }
+.wc-hero-sub { font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.76); margin: 14px auto 0; max-width: 560px; }
+.wc-prive { display: inline-flex; align-items: flex-start; gap: 8px; text-align: left; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: #fff; margin: 18px 0 0; padding: 9px 14px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--border-on-dark); }
+.wc-prive svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--mint-light); }
+
+.wc-main { background: var(--bg-soft); padding: 16px 0 56px; }
+.wc-kolom { max-width: 720px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
+
+.wc-afspraken { padding: 16px 18px; }
+.wc-afspraken-kop { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.wc-afspraken ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.wc-afspraken li { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--fg2); }
+.wc-afspraken li svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--mint); }
+.wc-afspraken p { font-size: 13.5px; line-height: 1.5; color: var(--fg3); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); }
+
+.wc-blok { overflow: hidden; }
+.wc-blok-kop { padding: 20px 18px 0; }
+.wc-getal { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mint-deep); }
+.wc-blok-kop h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); margin: 6px 0 0; }
+.wc-blok-kop p { font-size: 14.5px; line-height: 1.55; color: var(--fg3); margin: 8px 0 0; }
+
+.wc-velden { padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 22px; }
+.wc-veld-label { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.wc-veld-label > span:last-child { padding-top: 2px; }
+.wc-nr { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.wc-uitleg { font-size: 14px; line-height: 1.5; color: var(--fg3); margin: 6px 0 0; }
+
+/* Uitleg per bedrijfsvorm bij cijfer 1 */
+.wc-vormen { margin: 12px 0 0; padding: 13px 14px; border-radius: 12px; background: var(--bg-soft-2); border: 1px solid var(--border); }
+.wc-vormen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wc-vormen li { font-size: 14px; line-height: 1.45; color: var(--fg2); }
+.wc-vormen li strong { color: var(--ink); }
+.wc-vormen p { font-size: 14px; line-height: 1.45; font-weight: 700; color: var(--ink); margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* Invulvak. 16px of groter, anders zoomt iOS in bij het aantikken. */
+.wc-invoer { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 54px; padding: 0 14px; background: #fff; border: 1.5px solid var(--border-strong); border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+.wc-invoer:focus-within { border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-tint); }
+.wc-invoer.is-fout { border-color: var(--danger); }
+.wc-invoer.is-fout:focus-within { box-shadow: 0 0 0 3px rgba(239,68,68,.14); }
+.wc-invoer input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; padding: 12px 0; font-family: inherit; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; }
+/* Voorbeeldcijfer: grijs en dun, zodat het niet op een ingevulde waarde lijkt. */
+.wc-invoer input::placeholder { color: var(--fg3); font-size: 16px; font-weight: 500; letter-spacing: 0; opacity: 1; }
+.wc-euro { flex: 0 0 auto; font-size: 18px; font-weight: 800; color: var(--mint-deep); }
+.wc-eenheid { flex: 0 0 auto; font-size: 14px; color: var(--fg3); white-space: nowrap; }
+.wc-fout { font-size: 13.5px; line-height: 1.45; color: #B91C1C; margin: 7px 0 0; }
+
+/* Uitkomst onder de invulvakken. Grijs is het voorbeeld, mint is je eigen cijfer. */
+.wc-uitkomst { padding: 18px 18px 20px; background: var(--bg-soft-2); border-top: 1px dashed var(--border-strong); }
+.wc-uitkomst.is-eigen { background: var(--mint-tint); border-top: 1px solid rgba(16,185,129,.4); }
+.wc-chip { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.wc-chip-voorbeeld { background: #E5E7EB; color: #4B5563; }
+.wc-chip-eigen { background: #fff; color: var(--mint-deep); box-shadow: inset 0 0 0 1px rgba(16,185,129,.45); }
+.wc-waarde { font-size: clamp(34px, 10.5vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: var(--fg3); margin-top: 12px; font-variant-numeric: tabular-nums; }
+.wc-uitkomst.is-eigen .wc-waarde { color: var(--ink); }
+.wc-waarde small { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg3); white-space: nowrap; }
+.wc-som { font-size: 14.5px; line-height: 1.5; color: var(--fg2); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.wc-nul { font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--fg2); margin: 12px 0 0; }
+.wc-hint { font-size: 14px; line-height: 1.5; color: var(--fg3); margin: 12px 0 0; }
+.wc-hint strong { color: var(--fg2); font-weight: 700; }
+.wc-regels { margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wc-regels > div { display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.wc-regels dt { color: var(--fg2); font-weight: 600; }
+.wc-regels dd { margin: 0; color: var(--fg2); }
+.wc-vergelijk { font-size: 15px; line-height: 1.5; font-weight: 700; color: var(--fg2); margin: 12px 0 0; }
+.wc-uitkomst.is-eigen .wc-vergelijk { color: var(--ink); }
+.wc-aanname { font-size: 13px; line-height: 1.5; color: var(--fg3); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(10,10,15,.08); }
+.wc-noot { font-size: 13.5px; line-height: 1.5; color: var(--fg3); margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--border); }
+.wc-noot strong { color: var(--fg2); }
+
+/* De drie getallen op een rij */
+.wc-samen { position: relative; overflow: hidden; background: var(--ink); color: #fff; border-radius: 20px; padding: 22px 18px 20px; }
+.wc-samen h2 { position: relative; font-size: 21px; line-height: 1.2; letter-spacing: -.02em; color: #fff; margin: 0 0 8px; }
+.wc-samen-rij { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid var(--border-on-dark); }
+.wc-samen-titel { font-size: 15.5px; font-weight: 700; color: #fff; }
+.wc-samen-label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-on-dark-2); margin-top: 3px; }
+.wc-samen-label.is-eigen { color: var(--mint-light); }
+.wc-samen-waarde { text-align: right; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--fg-on-dark-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wc-samen-waarde.is-eigen { color: #fff; }
+.wc-samen-waarde small { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--fg-on-dark-2); margin-top: 3px; }
+.wc-samen-tip { position: relative; display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,.72); margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--border-on-dark); }
+.wc-samen-tip svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--mint-light); }
+
+.wc-papier { text-align: center; font-size: 15px; line-height: 1.5; color: var(--fg3); margin: 8px 0 0; }
+.wc-papier a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--mint-deep); text-decoration: underline; text-underline-offset: 3px; }
+.wc-papier a svg { width: 16px; height: 16px; }
+
+@media (min-width: 700px) {
+  .wc-hero-in { padding: 150px 32px 64px; }
+  .wc-hero .eyebrow { font-size: 15px; margin-bottom: 16px; }
+  .wc-hero-sub { font-size: 18px; margin-top: 20px; }
+  .wc-prive { font-size: 14.5px; margin-top: 24px; }
+  .wc-main { padding: 36px 0 88px; }
+  .wc-kolom { padding: 0 32px; gap: 22px; }
+  .wc-afspraken { padding: 22px 28px; }
+  .wc-blok-kop { padding: 28px 28px 0; }
+  .wc-blok-kop h2 { font-size: 26px; }
+  .wc-velden { padding: 24px 28px 28px; }
+  .wc-uitkomst { padding: 22px 28px 26px; }
+  .wc-regels > div { flex-direction: row; justify-content: space-between; gap: 16px; }
+  .wc-noot { padding: 16px 28px 22px; }
+  .wc-samen { padding: 30px 28px 26px; }
+}
