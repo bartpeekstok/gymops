@@ -16,7 +16,8 @@ export type CijferKey =
   | "lessen"
   | "coachPerLes"
   | "perLid"
-  | "aanvragen";
+  | "aanvragen"
+  | "winst";
 
 export type Cijfers = Record<CijferKey, number>;
 export type Invoer = Record<CijferKey, string>;
@@ -78,6 +79,13 @@ export const CIJFER_VELDEN: CijferVeld[] = [
     uitleg: "Iedereen die interesse toonde: proeflessen, intakes, formulieren, appjes en telefoontjes.",
     euro: false, eenheid: "per maand",
   },
+  /* Geen van de zeven cijfers uit de pdf (nr 0): alleen nodig voor het extra
+     blok over de waarde van de gym. */
+  {
+    key: "winst", nr: 0, label: "Je winst per maand, vóór je eigen loon", kort: "winst",
+    uitleg: "De winst van de gym voordat je jezelf iets betaalt: vóór je loon, managementfee of privé-opnames. Neem je jaarwinst en deel door twaalf.",
+    euro: true, eenheid: "per maand",
+  },
 ];
 
 /* Voorbeeldcijfers. Salaris, uren, lessen en het bedrag per lid zijn de
@@ -94,6 +102,7 @@ export const VOORBEELD: Cijfers = {
   coachPerLes: 30,
   perLid: 120,
   aanvragen: 12,
+  winst: 6000,
 };
 
 /* Van week naar maand, zoals in de pdf: keer 4,33, afgerond op hele uren.
@@ -138,7 +147,7 @@ export const VOORBEELDEN: Voorbeeld[] = [
     urenPer: "week",
     invoer: {
       salaris: "2400", urenLessen: "16", urenEromheen: "24", omzet: "16500",
-      lessen: "165", coachPerLes: "30", perLid: "120", aanvragen: "12",
+      lessen: "165", coachPerLes: "30", perLid: "120", aanvragen: "12", winst: "6000",
     },
   },
   {
@@ -148,14 +157,14 @@ export const VOORBEELDEN: Voorbeeld[] = [
     urenPer: "week",
     invoer: {
       salaris: "2500", urenLessen: "28", urenEromheen: "24", omzet: "22000",
-      lessen: "150", coachPerLes: "30", perLid: "62", aanvragen: "10",
+      lessen: "150", coachPerLes: "30", perLid: "62", aanvragen: "10", winst: "9000",
     },
   },
 ];
 
 export const LEGE_INVOER: Invoer = {
   salaris: "", urenLessen: "", urenEromheen: "", omzet: "",
-  lessen: "", coachPerLes: "", perLid: "", aanvragen: "",
+  lessen: "", coachPerLes: "", perLid: "", aanvragen: "", winst: "",
 };
 
 /* Leest een getal zoals Nederlanders het typen: punt voor duizendtallen,
@@ -272,6 +281,42 @@ export function jouVervangenLoondienst(c: Pick<Cijfers, "urenLessen" | "urenErom
   };
 }
 
+/* ---- Extra: wat is de gym waard? ---- */
+
+/* Als eigenaar krijg je loon voor het werk dat je doet en winst voor het
+   risico dat je loopt. Daarom gaat van de winst (vóór het eigen loon) eerst af
+   wat het kost om de eigenaar te vervangen. Wat dan per jaar overblijft,
+   bepaalt de waarde: ongeveer drie keer dat bedrag, plus inventaris en
+   goodwill. Richtbedragen: inventaris ongeveer € 25.000, goodwill € 10.000
+   tot € 20.000. Het is een schatting, daarom afgerond op duizendtallen. */
+export const WAARDE = {
+  factor: 3,
+  inventaris: 25000,
+  goodwillVan: 10000,
+  goodwillTot: 20000,
+} as const;
+
+const opDuizend = (n: number) => Math.round(n / 1000) * 1000;
+
+/* vervangenLaag en vervangenHoog zijn de twee uitersten van getal 3, per maand. */
+export function waardeVanDeGym(winstPerMaand: number, vervangenLaag: number, vervangenHoog: number) {
+  const winstJaar = winstPerMaand * 12;
+  const vervangenLaagJaar = vervangenLaag * 12;
+  const vervangenHoogJaar = vervangenHoog * 12;
+  /* Wat overblijft voor de eigenaar: het ongunstigste en het gunstigste geval. */
+  const overLaag = winstJaar - vervangenHoogJaar;
+  const overHoog = winstJaar - vervangenLaagJaar;
+  return {
+    winstJaar,
+    vervangenLaagJaar,
+    vervangenHoogJaar,
+    overLaag,
+    overHoog,
+    waardeLaag: opDuizend(WAARDE.factor * Math.max(0, overLaag) + WAARDE.inventaris + WAARDE.goodwillVan),
+    waardeHoog: opDuizend(WAARDE.factor * Math.max(0, overHoog) + WAARDE.inventaris + WAARDE.goodwillTot),
+  };
+}
+
 /* ---- De urenladder ---- */
 
 /* Wat een uur ongeveer kost als een ander het doet, van hoog naar laag.
@@ -298,6 +343,7 @@ export const NODIG = {
   uurloon: ["salaris", "urenLessen", "urenEromheen"],
   omzetPerLes: ["omzet", "lessen"],
   vervangen: ["urenLessen", "urenEromheen", "coachPerLes"],
+  waarde: ["winst", "urenLessen", "urenEromheen", "coachPerLes"],
 } as const satisfies Record<string, readonly CijferKey[]>;
 
 export type Keuze<K extends CijferKey> = {
