@@ -10,7 +10,7 @@ import { icons } from 'lucide-react';
 import { GO, GOP } from '@/lib/site-data';
 import { STARTEN } from '@/lib/start-content';
 import { BOOKING_SYSTEMS } from '@/lib/booking-systems';
-import { CIJFER_VELDEN, VOORBEELD, VOORBEELD_WEEK, VOORBEELDEN, MAX_UREN_PER_WEEK, URENLADDER, tredeVan, LEGE_INVOER, NODIG, kies, naarMaand, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen } from '@/lib/webinar-cijfers';
+import { CIJFER_VELDEN, VOORBEELD, VOORBEELD_WEEK, VOORBEELDEN, MAX_UREN_PER_WEEK, URENLADDER, tredeVan, LEGE_INVOER, NODIG, kies, naarMaand, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen, jouVervangenLoondienst } from '@/lib/webinar-cijfers';
 import BookingCalendar from './BookingCalendar';
 import PodcastFragment from '@/components/PodcastFragment';
 import ProductVoorbeeld from '@/components/ProductVoorbeeld';
@@ -3787,7 +3787,15 @@ const WC = {
     lessen: 'Jouw lessen',
     eromheen: 'Het werk eromheen',
     geenSalaris: 'Vul cijfer 1 in, dan zie je het verschil met wat je jezelf betaalt.',
-    aanname: 'Zo rekenen we: een les telt als één uur. Het werk eromheen rekenen we tegen hetzelfde bedrag als een les.',
+    tot: 'tot',
+    zzp: 'Met zzp’ers: het gunstigste geval',
+    zzpUitleg: 'Je betaalt alleen de uren zelf. Geen voorbereiding, openen, sluiten of overleg.',
+    dienst: 'In loondienst',
+    dienstUitleg: 'Je betaalt een contract. Daarin zitten ook de uren die niet op het rooster staan.',
+    contract: 'contract van',
+    perWeek: 'uur per week',
+    ongeveer: 'ongeveer',
+    aanname: 'Zo rekenen we. Zzp: een les telt als één uur en het werk eromheen kost hetzelfde bedrag als een les. Loondienst: 28 lesuren per week is een contract van 40 uur en kost ongeveer € 4.500 per maand. 24 uur werk eromheen is een contract van 30 uur en kost ongeveer € 3.500 per maand, met werkgeverslasten.',
   },
   later: {
     kop: 'Nog twee cijfers',
@@ -3861,14 +3869,19 @@ function WcBlokKop({ getal }) {
 }
 
 /* Jou vervangen naast wat je jezelf betaalt (cijfer 1). */
-function wcVergelijk(totaal, salaris, eigen) {
-  const verschil = Math.round(totaal - salaris);
+function wcVergelijk(laag, hoog, salaris, eigen) {
+  const vLaag = Math.round(laag - salaris);
+  const vHoog = Math.round(hoog - salaris);
   const begin = eigen
     ? 'Je betaalt jezelf ' + invoerBedrag(salaris) + ' per maand. Jou vervangen kost '
     : 'In het voorbeeld betaalt de eigenaar zichzelf ' + invoerBedrag(salaris) + ' per maand. Vervangen kost ';
-  if (verschil === 0) return begin + 'evenveel.';
-  if (verschil < 0) return begin + bedrag(-verschil) + ' minder.';
-  return begin + bedrag(verschil) + ' meer. ' + (eigen ? 'Je gym draait' : 'Die gym draait') + ' op uren die niemand betaalt.';
+  const draait = (eigen ? 'Je gym draait' : 'Die gym draait') + ' op uren die niemand betaalt.';
+  /* Beide gevallen duurder dan wat de eigenaar zichzelf betaalt. */
+  if (vLaag > 0) return begin + (vLaag === vHoog ? bedrag(vLaag) : bedrag(vLaag) + ' tot ' + bedrag(vHoog)) + ' meer. ' + draait;
+  /* Alleen loondienst is duurder. */
+  if (vHoog > 0) return begin + 'met zzp’ers niet meer, in loondienst ' + bedrag(vHoog) + ' meer.';
+  if (vHoog === 0 && vLaag === 0) return begin + 'evenveel.';
+  return begin + 'in beide gevallen niet meer.';
 }
 
 function WebinarCijfers() {
@@ -3916,6 +3929,11 @@ function WebinarCijfers() {
   const les = omzetPerLes(o.c);
   const v = kies(invoer, NODIG.vervangen, omzetten);
   const verv = jouVervangen(v.c);
+  /* Bandbreedte: zzp is het gunstigste geval, loondienst het andere uiterste. */
+  const dienst = jouVervangenLoondienst(v.c);
+  const vervLaag = Math.min(verv.totaal, dienst.totaal);
+  const vervHoog = Math.max(verv.totaal, dienst.totaal);
+  const vervBereik = vervLaag === vervHoog ? bedrag(vervLaag) : bedrag(vervLaag) + ' ' + WC.vervangen.tot + ' ' + bedrag(vervHoog);
   const eigenSalaris = leesGetal(invoer.salaris);
   const salaris = !v.eigen ? VOORBEELD.salaris : (eigenSalaris !== null && !Number.isNaN(eigenSalaris) ? eigenSalaris : null);
 
@@ -3932,7 +3950,7 @@ function WebinarCijfers() {
   const samen = [
     { titel: G[0].title, eigen: u.eigen && !geladen, waarde: uur.perUur === null ? null : bedrag(uur.perUur, 2), eenheid: 'per uur' },
     { titel: G[1].title, eigen: o.eigen && !geladen, waarde: les.perLes === null ? null : bedrag(les.perLes, 2), eenheid: 'per les' },
-    { titel: G[2].title, eigen: v.eigen && !geladen, waarde: bedrag(verv.totaal), eenheid: 'per maand' },
+    { titel: G[2].title, eigen: v.eigen && !geladen, waarde: vervBereik, eenheid: 'per maand', lang: vervLaag !== vervHoog },
   ];
 
   return (
@@ -4032,12 +4050,26 @@ function WebinarCijfers() {
               {vak('coachPerLes', <p className="wc-uitleg">{WC.vervangen.uren}</p>)}
             </div>
             <WcUitkomst eigen={v.eigen} ontbreekt={v.ontbreekt} voorbeeldNaam={geladen} voet={<p className="wc-aanname">{WC.vervangen.aanname}</p>}>
-              <div className="wc-waarde" aria-live="polite">{bedrag(verv.totaal)} <small>per maand</small></div>
-              <dl className="wc-regels">
-                <div><dt>{WC.vervangen.lessen}</dt><dd>{wcUren(v.c.urenLessen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.lessen)}</dd></div>
-                <div><dt>{WC.vervangen.eromheen}</dt><dd>{wcUren(v.c.urenEromheen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.eromheen)}</dd></div>
-              </dl>
-              <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(verv.totaal, salaris, v.eigen && !geladen)}</p>
+              <div className="wc-waarde" aria-live="polite">
+                {vervLaag === vervHoog ? bedrag(vervLaag) : <React.Fragment>{bedrag(vervLaag)} <small>{WC.vervangen.tot}</small> {bedrag(vervHoog)}</React.Fragment>} <small>per maand</small>
+              </div>
+              <div className="wc-scenario">
+                <div className="wc-scenario-kop"><span>{WC.vervangen.zzp}</span><strong>{bedrag(verv.totaal)}</strong></div>
+                <p className="wc-scenario-uitleg">{WC.vervangen.zzpUitleg}</p>
+                <dl className="wc-regels">
+                  <div><dt>{WC.vervangen.lessen}</dt><dd>{wcUren(v.c.urenLessen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.lessen)}</dd></div>
+                  <div><dt>{WC.vervangen.eromheen}</dt><dd>{wcUren(v.c.urenEromheen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.eromheen)}</dd></div>
+                </dl>
+              </div>
+              <div className="wc-scenario">
+                <div className="wc-scenario-kop"><span>{WC.vervangen.dienst}</span><strong>{bedrag(dienst.totaal)}</strong></div>
+                <p className="wc-scenario-uitleg">{WC.vervangen.dienstUitleg}</p>
+                <dl className="wc-regels">
+                  <div><dt>{WC.vervangen.lessen}</dt><dd>{WC.vervangen.contract} {dienst.contractLessen} {WC.vervangen.perWeek}: {WC.vervangen.ongeveer} {bedrag(dienst.lessen)}</dd></div>
+                  <div><dt>{WC.vervangen.eromheen}</dt><dd>{WC.vervangen.contract} {dienst.contractEromheen} {WC.vervangen.perWeek}: {WC.vervangen.ongeveer} {bedrag(dienst.eromheen)}</dd></div>
+                </dl>
+              </div>
+              <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(vervLaag, vervHoog, salaris, v.eigen && !geladen)}</p>
             </WcUitkomst>
           </div>
 
@@ -4097,7 +4129,7 @@ function WebinarCijfers() {
                   <span className="wc-samen-titel">{r.titel}</span>
                   <span className={'wc-samen-label' + (r.eigen ? ' is-eigen' : '')}>{r.eigen ? WC.chip.eigen : WC.chip.voorbeeld}</span>
                 </div>
-                <div className={'wc-samen-waarde' + (r.eigen ? ' is-eigen' : '')}>
+                <div className={'wc-samen-waarde' + (r.eigen ? ' is-eigen' : '') + (r.lang ? ' is-lang' : '')}>
                   {r.waarde === null ? <small>{WC.samen.nul}</small> : <React.Fragment>{r.waarde}<small>{r.eenheid}</small></React.Fragment>}
                 </div>
               </div>

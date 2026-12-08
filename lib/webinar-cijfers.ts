@@ -148,7 +148,7 @@ export const VOORBEELDEN: Voorbeeld[] = [
     urenPer: "week",
     invoer: {
       salaris: "2500", urenLessen: "28", urenEromheen: "24", omzet: "22000",
-      lessen: "150", coachPerLes: "28", perLid: "62", aanvragen: "10",
+      lessen: "150", coachPerLes: "30", perLid: "62", aanvragen: "10",
     },
   },
 ];
@@ -235,6 +235,41 @@ export function jouVervangen(c: Pick<Cijfers, "urenLessen" | "urenEromheen" | "c
   const lessen = c.urenLessen * c.coachPerLes;
   const eromheen = c.urenEromheen * c.coachPerLes;
   return { lessen, eromheen, totaal: lessen + eromheen };
+}
+
+/* 3b. Jou vervangen door iemand in loondienst. De som hierboven is het
+       gunstigste geval: zzp'ers, je betaalt alleen de uren zelf. In loondienst
+       betaal je een contract, met voorbereiding, openen, sluiten en overleg
+       erbij. Richtbedragen: een coach met een contract van 40 uur geeft
+       ongeveer 28 lesuren per week en kost ongeveer € 4.500 per maand aan
+       loonkosten (bandbreedte € 4.000 tot € 5.000). Voor het werk eromheen
+       is 24 uur werk een contract van 30 uur; bij € 3.500 bruto voltijd is
+       dat ongeveer € 3.500 per maand inclusief werkgeverslasten. Het is een
+       schatting, daarom afgerond op tientallen. */
+export const LOONDIENST = {
+  lesurenPerWeek: 28,
+  contractLessen: 40,
+  kostenLessen: 4500,
+  urenEromheenPerWeek: 24,
+  contractEromheen: 30,
+  kostenEromheen: 3500,
+} as const;
+
+const opTien = (n: number) => Math.round(n / 10) * 10;
+
+export function jouVervangenLoondienst(c: Pick<Cijfers, "urenLessen" | "urenEromheen">) {
+  const deelLessen = c.urenLessen / naarMaand(LOONDIENST.lesurenPerWeek);
+  const deelEromheen = c.urenEromheen / naarMaand(LOONDIENST.urenEromheenPerWeek);
+  const lessen = opTien(deelLessen * LOONDIENST.kostenLessen);
+  const eromheen = opTien(deelEromheen * LOONDIENST.kostenEromheen);
+  return {
+    lessen,
+    eromheen,
+    totaal: lessen + eromheen,
+    /* Het contract in uren per week dat bij deze uren hoort. */
+    contractLessen: Math.round(deelLessen * LOONDIENST.contractLessen),
+    contractEromheen: Math.round(deelEromheen * LOONDIENST.contractEromheen),
+  };
 }
 
 /* ---- De urenladder ---- */
