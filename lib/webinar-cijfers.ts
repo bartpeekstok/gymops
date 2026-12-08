@@ -282,7 +282,7 @@ export type Trede = { key: string; label: string; van: number; tot: number };
 export const URENLADDER: Trede[] = [
   { key: "ondernemen", label: "Ondernemen: koers, cijfers, team", van: 100, tot: 150 },
   { key: "verkopen", label: "Verkopen: intakes en gesprekken", van: 50, tot: 75 },
-  { key: "lessen", label: "Lessen geven", van: 25, tot: 35 },
+  { key: "lessen", label: "Lessen geven", van: 25, tot: 40 },
   { key: "regelwerk", label: "Regelwerk en administratie", van: 20, tot: 30 },
   { key: "schoonmaken", label: "Schoonmaken en klussen", van: 15, tot: 25 },
 ];
