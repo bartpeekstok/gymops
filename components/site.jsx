@@ -3735,9 +3735,10 @@ const WC = {
   },
   salaris: {
     vormen: [
-      { vorm: 'Heb je een bv:', tekst: 'vul je brutosalaris per maand in.' },
-      { vorm: 'Heb je een eenmanszaak of vof:', tekst: 'vul al je privé-opnames in. Tel de laatste drie maanden op en deel door drie.' },
+      { vorm: 'Heb je een bv:', tekst: 'vul de managementfee in die naar je persoonlijke holding gaat.' },
+      { vorm: 'Heb je een eenmanszaak of vof:', tekst: 'vul al je privé-opnames in. Tel de laatste drie maanden op en deel door drie. Betaalt je zaak ook jouw belasting? Tel die erbij.' },
     ],
+    kader: 'Reken met een bedrag dat past bij wat je verdient. Neem je te veel op, dan zakt je eigen vermogen. Twijfel je? Vraag het je boekhouder.',
     nadruk: 'Dit is je operationele loon: wat je krijgt voor het werk dat je in de gym doet. Het is geen winst.',
   },
   chip: { eigen: 'Jouw cijfer', voorbeeld: 'Voorbeeld' },
@@ -3889,6 +3890,7 @@ function WebinarCijfers() {
                   <ul>
                     {WC.salaris.vormen.map((s, i) => <li key={i}><strong>{s.vorm}</strong> {s.tekst}</li>)}
                   </ul>
+                  <p>{WC.salaris.kader}</p>
                   <p>{WC.salaris.nadruk}</p>
                 </div>
               ))}
