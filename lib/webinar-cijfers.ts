@@ -112,9 +112,11 @@ export type UrenPer = "week" | "maand";
 /* Voorbeeld per week bij de urenvakken: de 16 en 24 uur uit de pdf. */
 export const VOORBEELD_WEEK = { urenLessen: 16, urenEromheen: 24 } as const;
 
-/* Boven dit aantal uren per week is het bijna zeker een maandgetal: een week
-   heeft 168 uur. Dan tonen we een waarschuwing bij het vak. */
-export const MAX_UREN_PER_WEEK = 100;
+/* Zijn de twee urenvakken samen meer dan dit aantal uren per week, dan zijn
+   het bijna zeker maandgetallen. Dan tonen we een waarschuwing. De grens
+   geldt voor de som: de 69 lesuren per maand uit de pdf blijven alleen onder
+   elke grens per vak, maar zouden ongemerkt 299 uur per maand worden. */
+export const MAX_UREN_PER_WEEK = 80;
 
 /* Voorbeelden die alle vakken in één keer invullen. Het eerste is het
    rekenvoorbeeld van hierboven. Het tweede is een samengesteld voorbeeld van

@@ -3749,7 +3749,7 @@ const WC = {
     eenheidWeek: 'uur per week',
     lessen: 'De uren dat je zelf les geeft.',
     eromheen: 'Het rooster, de appjes, de administratie en het schoonmaken.',
-    veel: 'Dat is veel voor één week. Heb je je uren per maand? Kies dan hierboven per maand.',
+    veel: 'Samen is dat meer dan 80 uur per week. Heb je je uren per maand? Kies dan hierboven per maand.',
   },
   voorbeelden: {
     kop: 'Eerst een voorbeeld zien?',
@@ -3887,13 +3887,18 @@ function WebinarCijfers() {
   const perWeek = urenPer === 'week';
   const omzetten = perWeek ? { urenLessen: naarMaand, urenEromheen: naarMaand } : undefined;
   /* Urenvak: per week met de omgerekende maand eronder, of per maand zoals op het invulblad. */
+  const weekUren = ['urenLessen', 'urenEromheen'].map((k) => leesGetal(invoer[k])).map((x) => (x !== null && !Number.isNaN(x) ? x : 0));
+  /* Samen te veel voor één week: dan zijn het waarschijnlijk maandgetallen van het invulblad. */
+  const teVeel = perWeek && weekUren[0] + weekUren[1] > MAX_UREN_PER_WEEK;
   const urenVak = (key) => {
     const n = leesGetal(invoer[key]);
     const geldig = n !== null && !Number.isNaN(n);
+    /* De waarschuwing staat één keer: bij het onderste urenvak dat is ingevuld. */
+    const waarschuw = teVeel && (key === 'urenEromheen' ? weekUren[1] > 0 : weekUren[1] === 0);
     const onder = perWeek && geldig ? (
       <React.Fragment>
         <p className="wc-omgerekend" aria-live="polite">= {wcUren(naarMaand(n))} per maand</p>
-        {n > MAX_UREN_PER_WEEK && <p className="wc-let-op" role="alert">{WC.uren.veel}</p>}
+        {waarschuw && <p className="wc-let-op" role="alert">{WC.uren.veel}</p>}
       </React.Fragment>
     ) : null;
     return (
