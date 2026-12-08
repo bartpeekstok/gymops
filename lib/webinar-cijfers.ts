@@ -96,6 +96,63 @@ export const VOORBEELD: Cijfers = {
   aanvragen: 12,
 };
 
+/* Van week naar maand, zoals in de pdf: keer 4,33, afgerond op hele uren.
+   16 en 24 uur per week geven zo 69 en 104 uur per maand, samen 173. Niet
+   afronden zou 173,2 uur geven en het uurloon een cent laten verschillen van
+   de pdf en de slides. */
+export const WEKEN_PER_MAAND = 4.33;
+export function naarMaand(perWeek: number): number {
+  return Math.round(perWeek * WEKEN_PER_MAAND);
+}
+
+/* De twee urenvakken (cijfer 2) vul je per week of per maand in. Per week is
+   de standaard; per maand is er voor wie het invulblad uit de pdf al invulde. */
+export type UrenPer = "week" | "maand";
+
+/* Voorbeeld per week bij de urenvakken: de 16 en 24 uur uit de pdf. */
+export const VOORBEELD_WEEK = { urenLessen: 16, urenEromheen: 24 } as const;
+
+/* Zijn de twee urenvakken samen meer dan dit aantal uren per week, dan zijn
+   het bijna zeker maandgetallen. Dan tonen we een waarschuwing. De grens
+   geldt voor de som: de 69 lesuren per maand uit de pdf blijven alleen onder
+   elke grens per vak, maar zouden ongemerkt 299 uur per maand worden. */
+export const MAX_UREN_PER_WEEK = 80;
+
+/* Voorbeelden die alle vakken in één keer invullen. Het eerste is het
+   rekenvoorbeeld van hierboven. Het tweede is een samengesteld voorbeeld van
+   een patroon dat we vaak zien: de eigenaar geeft bijna alle lessen zelf en
+   betaalt zichzelf weinig. Het zijn geen cijfers van één echte gym. */
+export type Voorbeeld = {
+  id: string;
+  naam: string;
+  omschrijving: string;
+  urenPer: UrenPer;
+  invoer: Invoer;
+};
+
+export const VOORBEELDEN: Voorbeeld[] = [
+  {
+    id: "pdf",
+    naam: "Kleine gym met 120 leden",
+    omschrijving: "Het rekenvoorbeeld uit de PDF.",
+    urenPer: "week",
+    invoer: {
+      salaris: "2400", urenLessen: "16", urenEromheen: "24", omzet: "16500",
+      lessen: "165", coachPerLes: "30", perLid: "120", aanvragen: "12",
+    },
+  },
+  {
+    id: "zelf",
+    naam: "Eigenaar geeft bijna alle lessen zelf",
+    omschrijving: "Veel uren op het rooster, weinig salaris.",
+    urenPer: "week",
+    invoer: {
+      salaris: "2500", urenLessen: "28", urenEromheen: "24", omzet: "22000",
+      lessen: "150", coachPerLes: "30", perLid: "62", aanvragen: "10",
+    },
+  },
+];
+
 export const LEGE_INVOER: Invoer = {
   salaris: "", urenLessen: "", urenEromheen: "", omzet: "",
   lessen: "", coachPerLes: "", perLid: "", aanvragen: "",
@@ -180,6 +237,62 @@ export function jouVervangen(c: Pick<Cijfers, "urenLessen" | "urenEromheen" | "c
   return { lessen, eromheen, totaal: lessen + eromheen };
 }
 
+/* 3b. Jou vervangen door iemand in loondienst. De som hierboven is het
+       gunstigste geval: zzp'ers, je betaalt alleen de uren zelf. In loondienst
+       betaal je een contract, met voorbereiding, openen, sluiten en overleg
+       erbij. Richtbedragen: een coach met een contract van 40 uur geeft
+       ongeveer 28 lesuren per week en kost ongeveer € 4.500 per maand aan
+       loonkosten (bandbreedte € 4.000 tot € 5.000). Voor het werk eromheen
+       is 24 uur werk een contract van 30 uur; bij € 3.500 bruto voltijd is
+       dat ongeveer € 3.500 per maand inclusief werkgeverslasten. Het is een
+       schatting, daarom afgerond op tientallen. */
+export const LOONDIENST = {
+  lesurenPerWeek: 28,
+  contractLessen: 40,
+  kostenLessen: 4500,
+  urenEromheenPerWeek: 24,
+  contractEromheen: 30,
+  kostenEromheen: 3500,
+} as const;
+
+const opTien = (n: number) => Math.round(n / 10) * 10;
+
+export function jouVervangenLoondienst(c: Pick<Cijfers, "urenLessen" | "urenEromheen">) {
+  const deelLessen = c.urenLessen / naarMaand(LOONDIENST.lesurenPerWeek);
+  const deelEromheen = c.urenEromheen / naarMaand(LOONDIENST.urenEromheenPerWeek);
+  const lessen = opTien(deelLessen * LOONDIENST.kostenLessen);
+  const eromheen = opTien(deelEromheen * LOONDIENST.kostenEromheen);
+  return {
+    lessen,
+    eromheen,
+    totaal: lessen + eromheen,
+    /* Het contract in uren per week dat bij deze uren hoort. */
+    contractLessen: Math.round(deelLessen * LOONDIENST.contractLessen),
+    contractEromheen: Math.round(deelEromheen * LOONDIENST.contractEromheen),
+  };
+}
+
+/* ---- De urenladder ---- */
+
+/* Wat een uur ongeveer kost als een ander het doet, van hoog naar laag.
+   Richtbedragen, dezelfde als op de slide "wie geeft jouw lessen?" in het
+   webinar. */
+export type Trede = { key: string; label: string; van: number; tot: number };
+
+export const URENLADDER: Trede[] = [
+  { key: "ondernemen", label: "Ondernemen: koers, cijfers, team", van: 100, tot: 150 },
+  { key: "verkopen", label: "Verkopen: intakes en gesprekken", van: 50, tot: 75 },
+  { key: "lessen", label: "Lessen geven", van: 25, tot: 40 },
+  { key: "regelwerk", label: "Regelwerk en administratie", van: 20, tot: 30 },
+  { key: "schoonmaken", label: "Schoonmaken en klussen", van: 15, tot: 25 },
+];
+
+/* De trede waar een uurloon op staat: de hoogste trede waarvan het laagste
+   bedrag niet boven het uurloon ligt. -1 betekent: onder de onderste trede. */
+export function tredeVan(perUur: number): number {
+  return URENLADDER.findIndex((t) => t.van <= perUur);
+}
+
 /* Welke cijfers elk kerncijfer nodig heeft. */
 export const NODIG = {
   uurloon: ["salaris", "urenLessen", "urenEromheen"],
@@ -199,14 +312,19 @@ export type Keuze<K extends CijferKey> = {
 /* Kiest per kerncijfer de cijfers om mee te rekenen. Zolang er één benodigd
    vak leeg is, rekenen we met het complete voorbeeld en niet met een mix van
    eigen cijfers en voorbeeldcijfers: een half eigen uitkomst lijkt echt, maar
-   is het niet. */
-export function kies<K extends CijferKey>(invoer: Invoer, nodig: readonly K[]): Keuze<K> {
+   is het niet.
+   Met omzetten reken je een ingevuld getal eerst om, bijvoorbeeld uren per
+   week naar uren per maand. De uitkomst staat altijd per maand in c. */
+export type Omzetten = Partial<Record<CijferKey, (n: number) => number>>;
+
+export function kies<K extends CijferKey>(invoer: Invoer, nodig: readonly K[], omzetten?: Omzetten): Keuze<K> {
   const eigen = {} as Pick<Cijfers, K>;
   const ontbreekt: K[] = [];
   for (const k of nodig) {
     const n = leesGetal(invoer[k]);
-    if (n === null || Number.isNaN(n)) ontbreekt.push(k);
-    else eigen[k] = n;
+    if (n === null || Number.isNaN(n)) { ontbreekt.push(k); continue; }
+    const om = omzetten?.[k];
+    eigen[k] = om ? om(n) : n;
   }
   if (ontbreekt.length === 0) return { eigen: true, c: eigen, ontbreekt };
   const voorbeeld = {} as Pick<Cijfers, K>;
