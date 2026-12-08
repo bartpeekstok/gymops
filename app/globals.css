@@ -804,6 +804,42 @@ details[open] .faq-chev { transform: rotate(180deg); }
 .wc-papier a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--mint-deep); text-decoration: underline; text-underline-offset: 3px; }
 .wc-papier a svg { width: 16px; height: 16px; }
 
+/* Uren per week of per maand, en de voorbeeldknoppen */
+.wc-schakel-blok { padding: 13px 14px; border-radius: 12px; background: var(--bg-soft-2); border: 1px solid var(--border); }
+.wc-schakel-kop { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.wc-schakel { display: inline-flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 12px; background: #fff; border: 1.5px solid var(--border-strong); }
+.wc-schakel button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--fg2); cursor: pointer; }
+.wc-schakel button.is-aan { background: var(--ink); color: #fff; }
+.wc-schakel button:focus-visible, .wc-voorbeeld-knop:focus-visible, .wc-leeg:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.wc-omgerekend { font-size: 14.5px; line-height: 1.45; font-weight: 700; color: var(--ink); margin: 7px 0 0; font-variant-numeric: tabular-nums; }
+.wc-let-op { font-size: 13.5px; line-height: 1.45; color: #92400E; margin: 5px 0 0; }
+.wc-voorbeelden { padding: 16px 18px; }
+.wc-voorbeeld-knoppen { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.wc-voorbeeld-knop { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: #fff; font-family: inherit; cursor: pointer; }
+.wc-voorbeeld-knop strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+.wc-voorbeeld-knop span { font-size: 13.5px; line-height: 1.4; color: var(--fg3); }
+.wc-voorbeeld-knop.is-aan { border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-tint); }
+.wc-leeg { margin-top: 12px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--mint-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* De urenladder */
+.wc-ladder { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.wc-trede { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg-soft-2); border: 1.5px solid var(--border); }
+.wc-trede-naam { flex: 1 1 100%; font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.wc-trede-bedrag { font-size: 15px; font-weight: 800; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wc-trede-bedrag small { font-size: 13px; font-weight: 600; color: var(--fg3); }
+.wc-trede-jij, .wc-trede-weg { flex: 1 1 100%; font-size: 13.5px; line-height: 1.4; font-weight: 800; }
+.wc-trede-jij { color: var(--mint-deep); font-variant-numeric: tabular-nums; }
+.wc-trede-weg { color: var(--fg3); }
+.wc-trede.is-hier { background: #fff; border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-tint); }
+.wc-trede.is-buiten { border-style: dashed; }
+.wc-trede.is-buiten .wc-trede-naam, .wc-trede.is-buiten .wc-trede-bedrag { color: var(--mint-deep); }
+.wc-trede.is-onder .wc-trede-naam, .wc-trede.is-onder .wc-trede-bedrag { color: var(--fg2); }
+.wc-ladder-regels { margin: 12px 0 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--fg2); }
+@media (min-width: 720px) {
+  .wc-trede-naam { flex: 0 1 auto; }
+  .wc-voorbeeld-knoppen { flex-direction: row; }
+  .wc-voorbeeld-knop { flex: 1 1 0; }
+}
+
 @media (min-width: 700px) {
   .wc-hero-in { padding: 150px 32px 64px; }
   .wc-hero .eyebrow { font-size: 15px; margin-bottom: 16px; }

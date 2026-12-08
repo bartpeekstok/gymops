@@ -10,7 +10,7 @@ import { icons } from 'lucide-react';
 import { GO, GOP } from '@/lib/site-data';
 import { STARTEN } from '@/lib/start-content';
 import { BOOKING_SYSTEMS } from '@/lib/booking-systems';
-import { CIJFER_VELDEN, VOORBEELD, LEGE_INVOER, NODIG, kies, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen } from '@/lib/webinar-cijfers';
+import { CIJFER_VELDEN, VOORBEELD, VOORBEELD_WEEK, VOORBEELDEN, MAX_UREN_PER_WEEK, URENLADDER, tredeVan, LEGE_INVOER, NODIG, kies, naarMaand, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen } from '@/lib/webinar-cijfers';
 import BookingCalendar from './BookingCalendar';
 import PodcastFragment from '@/components/PodcastFragment';
 import ProductVoorbeeld from '@/components/ProductVoorbeeld';
@@ -3741,6 +3741,39 @@ const WC = {
     kader: 'Reken met een bedrag dat past bij wat je verdient. Neem je te veel op, dan zakt je eigen vermogen. Twijfel je? Vraag het je boekhouder.',
     nadruk: 'Dit is je operationele loon: wat je krijgt voor het werk dat je in de gym doet. Het is geen winst.',
   },
+  uren: {
+    kop: 'Je uren: per week of per maand',
+    sub: 'Vul je uren per week in, dan rekenen wij ze om naar per maand (keer 4,33). Heb je ze al per maand, zoals op het invulblad? Kies dan per maand.',
+    week: 'Per week',
+    maand: 'Per maand',
+    eenheidWeek: 'uur per week',
+    lessen: 'De uren dat je zelf les geeft.',
+    eromheen: 'Het rooster, de appjes, de administratie en het schoonmaken.',
+    veel: 'Dat is veel voor één week. Heb je je uren per maand? Kies dan hierboven per maand.',
+  },
+  voorbeelden: {
+    kop: 'Eerst een voorbeeld zien?',
+    sub: 'Kies een voorbeeld, dan vullen we alle vakken in. Typ daarna je eigen cijfers eroverheen.',
+    leeg: 'Alles leegmaken',
+    geladen: 'Dit is het voorbeeld',
+    vervang: 'Typ je eigen cijfers om het te vervangen.',
+  },
+  ladder: {
+    kop: 'Waar staat jouw uurloon op de urenladder?',
+    sub: 'Zoveel kost een uur ongeveer als een ander het doet. Je uurloon uit getal 1 staat ertussen.',
+    perUur: 'per uur',
+    jij: 'Jouw uurloon',
+    voorbeeld: 'Uurloon in het voorbeeld',
+    voorbeeldZin: 'Het uurloon in het voorbeeld',
+    weg: 'Niet meer zelf doen',
+    onderLadder: 'staat onder de onderste trede. Elk uur dat een ander overneemt, kost meer dan dit uur.',
+    opTrede: 'staat op de trede',
+    daaronder: 'Alles daaronder doe je niet meer zelf.',
+    regels: [
+      'Alles wat onder jouw uurloon staat, doe je niet meer zelf.',
+      'Geef je een uur weg? Doe er dan een uur van een hogere trede voor terug. Een lesuur weg, een verkoopuur terug.',
+    ],
+  },
   chip: { eigen: 'Jouw cijfer', voorbeeld: 'Voorbeeld' },
   voorbeeldHint: 'Dit is een voorbeeld. Vul nog in:',
   uurloon: {
@@ -3778,36 +3811,40 @@ const wcUren = (n) => invoerGetal(n, false) + ' uur';
 /* Eén invulvak: nummer en titel uit de pdf, korte uitleg, voorbeeldcijfer als
    grijze placeholder. Tekstveld met een numeriek toetsenbord en een eigen
    lezer, omdat type="number" "2.400" als 2,4 kan lezen. */
-function WcVeld({ veld, waarde, onChange, children }) {
+function WcVeld({ veld, waarde, onChange, children, eenheid, uitleg, voorbeeldGetal, onder }) {
   const n = leesGetal(waarde);
   const fout = n !== null && Number.isNaN(n);
   const id = 'wc-' + veld.key;
-  const voorbeeld = invoerGetal(VOORBEELD[veld.key], veld.euro);
+  const voorbeeld = invoerGetal(voorbeeldGetal ?? VOORBEELD[veld.key], veld.euro);
   return (
     <div>
       <label className="wc-veld-label" htmlFor={id}><span className="wc-nr" aria-hidden="true">{veld.nr}</span><span>{veld.label}</span></label>
-      <p className="wc-uitleg" id={id + '-uitleg'}>{veld.uitleg}</p>
+      <p className="wc-uitleg" id={id + '-uitleg'}>{uitleg ?? veld.uitleg}</p>
       {children}
       <div className={'wc-invoer' + (fout ? ' is-fout' : '')}>
         {veld.euro && <span className="wc-euro" aria-hidden="true">€</span>}
         <input id={id} type="text" inputMode="decimal" autoComplete="off" autoCorrect="off" spellCheck={false}
           placeholder={'bijv. ' + voorbeeld} value={waarde} onChange={onChange}
           aria-describedby={id + '-uitleg ' + id + '-eenheid'} aria-invalid={fout || undefined} />
-        <span className="wc-eenheid" id={id + '-eenheid'}>{veld.eenheid}</span>
+        <span className="wc-eenheid" id={id + '-eenheid'}>{eenheid ?? veld.eenheid}</span>
       </div>
       {fout && <p className="wc-fout" role="alert">Dit lezen we niet als getal. Typ alleen cijfers, bijvoorbeeld {voorbeeld}.</p>}
+      {!fout && onder}
     </div>
   );
 }
 
 /* Uitkomst onder de invulvakken. Zolang een benodigd vak leeg is, staat hier
    het voorbeeld, met het label Voorbeeld en de vakken die nog ontbreken. */
-function WcUitkomst({ eigen, ontbreekt, voet, children }) {
+function WcUitkomst({ eigen, ontbreekt, voet, voorbeeldNaam, children }) {
+  /* Een ingeladen voorbeeld vult alle vakken, maar is niet het cijfer van de bezoeker. */
+  const echt = eigen && !voorbeeldNaam;
   return (
-    <div className={'wc-uitkomst' + (eigen ? ' is-eigen' : '')}>
-      <span className={'wc-chip ' + (eigen ? 'wc-chip-eigen' : 'wc-chip-voorbeeld')}>{eigen ? WC.chip.eigen : WC.chip.voorbeeld}</span>
+    <div className={'wc-uitkomst' + (echt ? ' is-eigen' : '')}>
+      <span className={'wc-chip ' + (echt ? 'wc-chip-eigen' : 'wc-chip-voorbeeld')}>{echt ? WC.chip.eigen : WC.chip.voorbeeld}</span>
       {children}
       {!eigen && <p className="wc-hint">{WC.voorbeeldHint} <strong>{wcOpsomming(ontbreekt.map((k) => wcVeld(k).kort))}</strong>.</p>}
+      {eigen && voorbeeldNaam && <p className="wc-hint">{WC.voorbeelden.geladen} <strong>{voorbeeldNaam}</strong>. {WC.voorbeelden.vervang}</p>}
       {voet}
     </div>
   );
@@ -3837,24 +3874,60 @@ function wcVergelijk(totaal, salaris, eigen) {
 function WebinarCijfers() {
   useLucide();
   const [invoer, setInvoer] = useState(LEGE_INVOER);
-  const zet = (key) => (e) => { const tekst = e.target.value; setInvoer((oud) => ({ ...oud, [key]: tekst })); };
+  /* De twee urenvakken: per week (standaard, wij rekenen om) of per maand. */
+  const [urenPer, setUrenPer] = useState('week');
+  /* Naam van het ingeladen voorbeeld. Weg zodra de bezoeker zelf iets typt. */
+  const [geladen, setGeladen] = useState(null);
+  const zet = (key) => (e) => { const tekst = e.target.value; setGeladen(null); setInvoer((oud) => ({ ...oud, [key]: tekst })); };
   const vak = (key, extra) => <WcVeld veld={wcVeld(key)} waarde={invoer[key]} onChange={zet(key)}>{extra}</WcVeld>;
+  const laad = (vb) => { setInvoer(vb.invoer); setUrenPer(vb.urenPer); setGeladen(vb.naam); };
+  const maakLeeg = () => { setInvoer(LEGE_INVOER); setGeladen(null); };
   const G = WB.getallen.items;
 
+  const perWeek = urenPer === 'week';
+  const omzetten = perWeek ? { urenLessen: naarMaand, urenEromheen: naarMaand } : undefined;
+  /* Urenvak: per week met de omgerekende maand eronder, of per maand zoals op het invulblad. */
+  const urenVak = (key) => {
+    const n = leesGetal(invoer[key]);
+    const geldig = n !== null && !Number.isNaN(n);
+    const onder = perWeek && geldig ? (
+      <React.Fragment>
+        <p className="wc-omgerekend" aria-live="polite">= {wcUren(naarMaand(n))} per maand</p>
+        {n > MAX_UREN_PER_WEEK && <p className="wc-let-op" role="alert">{WC.uren.veel}</p>}
+      </React.Fragment>
+    ) : null;
+    return (
+      <WcVeld veld={wcVeld(key)} waarde={invoer[key]} onChange={zet(key)}
+        eenheid={perWeek ? WC.uren.eenheidWeek : undefined}
+        uitleg={perWeek ? (key === 'urenLessen' ? WC.uren.lessen : WC.uren.eromheen) : undefined}
+        voorbeeldGetal={perWeek ? VOORBEELD_WEEK[key] : undefined} onder={onder} />
+    );
+  };
+
   /* Per getal: je eigen cijfers als alle benodigde vakken gevuld zijn, anders het voorbeeld. */
-  const u = kies(invoer, NODIG.uurloon);
+  const u = kies(invoer, NODIG.uurloon, omzetten);
   const uur = uurloon(u.c);
   const o = kies(invoer, NODIG.omzetPerLes);
   const les = omzetPerLes(o.c);
-  const v = kies(invoer, NODIG.vervangen);
+  const v = kies(invoer, NODIG.vervangen, omzetten);
   const verv = jouVervangen(v.c);
   const eigenSalaris = leesGetal(invoer.salaris);
   const salaris = !v.eigen ? VOORBEELD.salaris : (eigenSalaris !== null && !Number.isNaN(eigenSalaris) ? eigenSalaris : null);
 
+  /* De urenladder: op welke trede staat het uurloon uit getal 1? */
+  const uEcht = u.eigen && !geladen;
+  const trede = uur.perUur === null ? null : tredeVan(uur.perUur);
+  const ladderWie = uEcht ? WC.ladder.jij : WC.ladder.voorbeeld;
+  const ladderZin = uEcht ? WC.ladder.jij : WC.ladder.voorbeeldZin;
+  const ladderTekst = trede === null ? null
+    : trede === -1 ? ladderZin + ' ' + WC.ladder.onderLadder
+    : ladderZin + ' ' + WC.ladder.opTrede + ' "' + URENLADDER[trede].label + '".' + (trede < URENLADDER.length - 1 ? ' ' + WC.ladder.daaronder : '');
+
+  /* Een ingeladen voorbeeld telt niet als eigen cijfer. */
   const samen = [
-    { titel: G[0].title, eigen: u.eigen, waarde: uur.perUur === null ? null : bedrag(uur.perUur, 2), eenheid: 'per uur' },
-    { titel: G[1].title, eigen: o.eigen, waarde: les.perLes === null ? null : bedrag(les.perLes, 2), eenheid: 'per les' },
-    { titel: G[2].title, eigen: v.eigen, waarde: bedrag(verv.totaal), eenheid: 'per maand' },
+    { titel: G[0].title, eigen: u.eigen && !geladen, waarde: uur.perUur === null ? null : bedrag(uur.perUur, 2), eenheid: 'per uur' },
+    { titel: G[1].title, eigen: o.eigen && !geladen, waarde: les.perLes === null ? null : bedrag(les.perLes, 2), eenheid: 'per les' },
+    { titel: G[2].title, eigen: v.eigen && !geladen, waarde: bedrag(verv.totaal), eenheid: 'per maand' },
   ];
 
   return (
@@ -3881,6 +3954,21 @@ function WebinarCijfers() {
             <p>{WC.afspraken.voet}</p>
           </div>
 
+          {/* Voorbeelden: vullen alle vakken in één keer in */}
+          <div className="card wc-voorbeelden">
+            <div className="wc-afspraken-kop">{WC.voorbeelden.kop}</div>
+            <p className="wc-uitleg">{WC.voorbeelden.sub}</p>
+            <div className="wc-voorbeeld-knoppen">
+              {VOORBEELDEN.map((vb) => (
+                <button key={vb.id} type="button" className={'wc-voorbeeld-knop' + (geladen === vb.naam ? ' is-aan' : '')}
+                  aria-pressed={geladen === vb.naam} onClick={() => laad(vb)}>
+                  <strong>{vb.naam}</strong><span>{vb.omschrijving}</span>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="wc-leeg" onClick={maakLeeg}>{WC.voorbeelden.leeg}</button>
+          </div>
+
           {/* Getal 1: jouw uurloon = cijfer 1 gedeeld door cijfer 2 (lessen plus werk eromheen) */}
           <div className="card wc-blok">
             <WcBlokKop getal={G[0]} />
@@ -3894,10 +3982,18 @@ function WebinarCijfers() {
                   <p>{WC.salaris.nadruk}</p>
                 </div>
               ))}
-              {vak('urenLessen')}
-              {vak('urenEromheen')}
+              <div className="wc-schakel-blok">
+                <div className="wc-schakel-kop">{WC.uren.kop}</div>
+                <p className="wc-uitleg">{WC.uren.sub}</p>
+                <div className="wc-schakel" role="group" aria-label="Uren per week of per maand invullen">
+                  <button type="button" className={perWeek ? 'is-aan' : ''} aria-pressed={perWeek} onClick={() => setUrenPer('week')}>{WC.uren.week}</button>
+                  <button type="button" className={!perWeek ? 'is-aan' : ''} aria-pressed={!perWeek} onClick={() => setUrenPer('maand')}>{WC.uren.maand}</button>
+                </div>
+              </div>
+              {urenVak('urenLessen')}
+              {urenVak('urenEromheen')}
             </div>
-            <WcUitkomst eigen={u.eigen} ontbreekt={u.ontbreekt}>
+            <WcUitkomst eigen={u.eigen} ontbreekt={u.ontbreekt} voorbeeldNaam={geladen}>
               {uur.perUur === null ? <p className="wc-nul">{WC.uurloon.nul}</p> : (
                 <React.Fragment>
                   <div className="wc-waarde" aria-live="polite">{bedrag(uur.perUur, 2)} <small>per uur</small></div>
@@ -3914,7 +4010,7 @@ function WebinarCijfers() {
               {vak('omzet')}
               {vak('lessen')}
             </div>
-            <WcUitkomst eigen={o.eigen} ontbreekt={o.ontbreekt}>
+            <WcUitkomst eigen={o.eigen} ontbreekt={o.ontbreekt} voorbeeldNaam={geladen}>
               {les.perLes === null ? <p className="wc-nul">{WC.omzet.nul}</p> : (
                 <React.Fragment>
                   <div className="wc-waarde" aria-live="polite">{bedrag(les.perLes, 2)} <small>per les</small></div>
@@ -3930,13 +4026,13 @@ function WebinarCijfers() {
             <div className="wc-velden">
               {vak('coachPerLes', <p className="wc-uitleg">{WC.vervangen.uren}</p>)}
             </div>
-            <WcUitkomst eigen={v.eigen} ontbreekt={v.ontbreekt} voet={<p className="wc-aanname">{WC.vervangen.aanname}</p>}>
+            <WcUitkomst eigen={v.eigen} ontbreekt={v.ontbreekt} voorbeeldNaam={geladen} voet={<p className="wc-aanname">{WC.vervangen.aanname}</p>}>
               <div className="wc-waarde" aria-live="polite">{bedrag(verv.totaal)} <small>per maand</small></div>
               <dl className="wc-regels">
                 <div><dt>{WC.vervangen.lessen}</dt><dd>{wcUren(v.c.urenLessen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.lessen)}</dd></div>
                 <div><dt>{WC.vervangen.eromheen}</dt><dd>{wcUren(v.c.urenEromheen)} × {invoerBedrag(v.c.coachPerLes)} = {bedrag(verv.eromheen)}</dd></div>
               </dl>
-              <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(verv.totaal, salaris, v.eigen)}</p>
+              <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(verv.totaal, salaris, v.eigen && !geladen)}</p>
             </WcUitkomst>
           </div>
 
@@ -3951,6 +4047,41 @@ function WebinarCijfers() {
               {vak('aanvragen')}
             </div>
             <p className="wc-noot"><strong>{WC.later.nootKop}</strong> {WC.later.noot}</p>
+          </div>
+
+          {/* De urenladder: wat een uur kost als een ander het doet, met het uurloon uit getal 1 ertussen */}
+          <div className="card wc-blok">
+            <div className="wc-blok-kop">
+              <h2>{WC.ladder.kop}</h2>
+              <p>{WC.ladder.sub}</p>
+            </div>
+            <div className="wc-ladder">
+              {URENLADDER.map((t, i) => {
+                const hier = trede !== null && i === trede;
+                const onder = trede !== null && trede !== -1 && i > trede;
+                return (
+                  <div key={t.key} className={'wc-trede' + (hier ? ' is-hier' : '') + (onder ? ' is-onder' : '')}>
+                    <span className="wc-trede-naam">{t.label}</span>
+                    <span className="wc-trede-bedrag">{bedrag(t.van)} tot {bedrag(t.tot)} <small>{WC.ladder.perUur}</small></span>
+                    {hier && <span className="wc-trede-jij">{ladderWie}: {bedrag(uur.perUur, 2)} {WC.ladder.perUur}</span>}
+                    {onder && <span className="wc-trede-weg">{WC.ladder.weg}</span>}
+                  </div>
+                );
+              })}
+              {trede === -1 && (
+                <div className="wc-trede is-hier is-buiten">
+                  <span className="wc-trede-naam">{ladderWie}</span>
+                  <span className="wc-trede-bedrag">{bedrag(uur.perUur, 2)} <small>{WC.ladder.perUur}</small></span>
+                </div>
+              )}
+            </div>
+            <div className={'wc-uitkomst' + (uEcht ? ' is-eigen' : '')}>
+              <span className={'wc-chip ' + (uEcht ? 'wc-chip-eigen' : 'wc-chip-voorbeeld')}>{uEcht ? WC.chip.eigen : WC.chip.voorbeeld}</span>
+              {ladderTekst && <p className="wc-vergelijk" aria-live="polite">{ladderTekst}</p>}
+              <ul className="wc-ladder-regels">
+                {WC.ladder.regels.map((r, i) => <li key={i}>{r}</li>)}
+              </ul>
+            </div>
           </div>
 
           <div className="wc-samen">
