@@ -1833,7 +1833,7 @@ function Hero() {
         <div className="marquee">
           <div className="marquee-track">
             {[...GO.trusted, ...GO.trusted].map((l, i) => (
-              <div key={i} className="mq-item"><img src={GO.A + l.src} alt={l.name} title={l.name} style={l.scale ? { transform: `scale(${l.scale})` } : undefined} /></div>
+              <a key={i} className="mq-item" href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name}><img src={GO.A + l.src} alt={l.name} style={l.scale ? { transform: `scale(${l.scale})` } : undefined} /></a>
             ))}
           </div>
         </div>
@@ -2935,9 +2935,9 @@ function Klanten() {
         <div className="marquee">
           <div className="marquee-track">
             {logos.map((l, i) => (
-              <div key={i} style={{ width: 150, height: 52, marginRight: 60, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name} style={{ width: 150, height: 52, marginRight: 60, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img src={GO.A + l.src} alt={l.name} style={{ maxHeight: 46, maxWidth: 130, objectFit: 'contain', filter: 'grayscale(1)', opacity: .6, transform: l.scale ? `scale(${l.scale})` : undefined }} />
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -4369,7 +4369,7 @@ function HeroNieuw() {
         <div className="marquee">
           <div className="marquee-track">
             {[...GO.trusted, ...GO.trusted].map((l, i) => (
-              <div key={i} className="mq-item"><img src={GO.A + l.src} alt={l.name} title={l.name} style={l.scale ? { transform: `scale(${l.scale})` } : undefined} /></div>
+              <a key={i} className="mq-item" href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name}><img src={GO.A + l.src} alt={l.name} style={l.scale ? { transform: `scale(${l.scale})` } : undefined} /></a>
             ))}
           </div>
         </div>
@@ -4889,9 +4889,9 @@ function KlantLogos() {
         </div>
         <div data-reveal-stagger style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: m ? 10 : 14, marginTop: m ? 26 : 40, maxWidth: 1000, marginLeft: 'auto', marginRight: 'auto' }}>
           {logos.map((l, i) => (
-            <div key={i} title={l.name} style={{ width: m ? 'calc(50% - 5px)' : 176, height: m ? 84 : 96, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: m ? '14px 18px' : '18px 24px', transitionDelay: (i * 0.04) + 's' }}>
+            <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name} className="klant-logo" style={{ width: m ? 'calc(50% - 5px)' : 176, height: m ? 84 : 96, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: m ? '14px 18px' : '18px 24px', transitionDelay: (i * 0.04) + 's' }}>
               <img src={GO.A + l.src} alt={l.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block', transform: l.scale ? `scale(${l.scale})` : undefined }} />
-            </div>
+            </a>
           ))}
         </div>
       </div>

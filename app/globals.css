@@ -864,3 +864,6 @@ details[open] .faq-chev { transform: rotate(180deg); }
   .wc-noot { padding: 16px 28px 22px; }
   .wc-samen { padding: 30px 28px 26px; }
 }
+/* Klikbare klantlogo's op de logowand */
+.klant-logo { border-radius: 14px; transition: background .2s, transform .2s; }
+.klant-logo:hover { background: var(--bg-soft); transform: translateY(-2px); }
