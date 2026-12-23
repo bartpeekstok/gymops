@@ -10,7 +10,7 @@ import { icons } from 'lucide-react';
 import { GO, GOP } from '@/lib/site-data';
 import { STARTEN } from '@/lib/start-content';
 import { BOOKING_SYSTEMS } from '@/lib/booking-systems';
-import { CIJFER_VELDEN, VOORBEELD, VOORBEELD_WEEK, VOORBEELDEN, MAX_UREN_PER_WEEK, URENLADDER, tredeVan, LEGE_INVOER, NODIG, kies, naarMaand, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen, jouVervangenLoondienst } from '@/lib/webinar-cijfers';
+import { CIJFER_VELDEN, VOORBEELD, VOORBEELD_WEEK, VOORBEELDEN, MAX_UREN_PER_WEEK, URENLADDER, tredeVan, LEGE_INVOER, NODIG, kies, naarMaand, leesGetal, invoerGetal, bedrag, invoerBedrag, uurloon, omzetPerLes, jouVervangen, jouVervangenLoondienst, waardeVanDeGym, WAARDE } from '@/lib/webinar-cijfers';
 import BookingCalendar from './BookingCalendar';
 import PodcastFragment from '@/components/PodcastFragment';
 import ProductVoorbeeld from '@/components/ProductVoorbeeld';
@@ -3739,7 +3739,7 @@ const WC = {
       { vorm: 'Heb je een eenmanszaak of vof:', tekst: 'vul al je privé-opnames in. Tel de laatste drie maanden op en deel door drie. Betaalt je zaak ook jouw belasting? Tel die erbij.' },
     ],
     kader: 'Reken met een bedrag dat past bij wat je verdient. Neem je te veel op, dan zakt je eigen vermogen. Twijfel je? Vraag het je boekhouder.',
-    nadruk: 'Dit is je operationele loon: wat je krijgt voor het werk dat je in de gym doet. Het is geen winst.',
+    nadruk: 'Dit is je operationele loon: wat je krijgt voor het werk dat je in de gym doet. Het is geen winst. Winst krijg je als eigenaar, voor het risico dat je loopt.',
   },
   uren: {
     kop: 'Je uren: per week of per maand',
@@ -3797,6 +3797,21 @@ const WC = {
     ongeveer: 'ongeveer',
     aanname: 'Zo rekenen we. Zzp: een les telt als één uur en het werk eromheen kost hetzelfde bedrag als een les. Loondienst: 28 lesuren per week is een contract van 40 uur en kost ongeveer € 4.500 per maand. 24 uur werk eromheen is een contract van 30 uur en kost ongeveer € 3.500 per maand, met werkgeverslasten.',
   },
+  waarde: {
+    label: 'Extra',
+    kop: 'Wat is je gym waard?',
+    sub: 'Als eigenaar krijg je twee dingen. Loon voor het werk dat je in de gym doet, en winst voor het risico dat je loopt. Van je winst gaat daarom eerst af wat het kost om jou te vervangen. Wat dan overblijft, bepaalt de waarde van je gym.',
+    ongeveer: 'ongeveer',
+    winstJaar: 'Winst per jaar',
+    vervangenJaar: 'Jou vervangen per jaar',
+    over: 'Blijft over voor de eigenaar',
+    drie: 'Drie keer wat overblijft',
+    vast: 'Inventaris en goodwill',
+    niets: 'niets',
+    nietsOver: 'Na het vervangen van de eigenaar blijft er niets over. De waarde zit dan alleen in de inventaris en de goodwill.',
+    welOver: 'Wat overblijft, is de beloning voor het risico van de eigenaar: ruimte voor dividend en een buffer in de zaak. Blijft er niets over, dan kun je net zo goed in loondienst gaan werken.',
+    aanname: 'Zo rekenen we: winst per jaar min wat het kost om jou te vervangen (getal 3, keer twaalf). De waarde is ongeveer drie keer wat overblijft, plus inventaris (ongeveer € 25.000) en goodwill (€ 10.000 tot € 20.000). Het is een schatting, geen taxatie.',
+  },
   later: {
     kop: 'Nog twee cijfers',
     sub: 'Deze twee tellen niet mee in de drie getallen. Vul ze wel in, dan heb je ze bij de hand tijdens het webinar.',
@@ -3826,7 +3841,7 @@ function WcVeld({ veld, waarde, onChange, children, eenheid, uitleg, voorbeeldGe
   const voorbeeld = invoerGetal(voorbeeldGetal ?? VOORBEELD[veld.key], veld.euro);
   return (
     <div>
-      <label className="wc-veld-label" htmlFor={id}><span className="wc-nr" aria-hidden="true">{veld.nr}</span><span>{veld.label}</span></label>
+      <label className="wc-veld-label" htmlFor={id}><span className="wc-nr" aria-hidden="true">{veld.nr || '+'}</span><span>{veld.label}</span></label>
       <p className="wc-uitleg" id={id + '-uitleg'}>{uitleg ?? veld.uitleg}</p>
       {children}
       <div className={'wc-invoer' + (fout ? ' is-fout' : '')}>
@@ -3934,6 +3949,18 @@ function WebinarCijfers() {
   const vervLaag = Math.min(verv.totaal, dienst.totaal);
   const vervHoog = Math.max(verv.totaal, dienst.totaal);
   const vervBereik = vervLaag === vervHoog ? bedrag(vervLaag) : bedrag(vervLaag) + ' ' + WC.vervangen.tot + ' ' + bedrag(vervHoog);
+  /* Extra: de waarde van de gym. Rekent met de winst en de bandbreedte van getal 3. */
+  const w = kies(invoer, NODIG.waarde, omzetten);
+  const wZzp = jouVervangen(w.c).totaal;
+  const wDienst = jouVervangenLoondienst(w.c).totaal;
+  const gym = waardeVanDeGym(w.c.winst, Math.min(wZzp, wDienst), Math.max(wZzp, wDienst));
+  const tot = (a, b) => (a === b ? bedrag(a) : bedrag(a) + ' ' + WC.vervangen.tot + ' ' + bedrag(b));
+  const gymOver = gym.overHoog <= 0 ? WC.waarde.niets
+    : gym.overLaag <= 0 ? WC.waarde.niets + ' ' + WC.vervangen.tot + ' ' + bedrag(gym.overHoog)
+    : tot(gym.overLaag, gym.overHoog);
+  const gymDrie = gym.overHoog <= 0 ? WC.waarde.niets
+    : gym.overLaag <= 0 ? WC.waarde.niets + ' ' + WC.vervangen.tot + ' ' + bedrag(WAARDE.factor * gym.overHoog)
+    : tot(WAARDE.factor * gym.overLaag, WAARDE.factor * gym.overHoog);
   const eigenSalaris = leesGetal(invoer.salaris);
   const salaris = !v.eigen ? VOORBEELD.salaris : (eigenSalaris !== null && !Number.isNaN(eigenSalaris) ? eigenSalaris : null);
 
@@ -4070,6 +4097,31 @@ function WebinarCijfers() {
                 </dl>
               </div>
               <p className="wc-vergelijk">{salaris === null ? WC.vervangen.geenSalaris : wcVergelijk(vervLaag, vervHoog, salaris, v.eigen && !geladen)}</p>
+            </WcUitkomst>
+          </div>
+
+          {/* Extra: wat is de gym waard? Winst min jou vervangen, keer drie, plus inventaris en goodwill */}
+          <div className="card wc-blok">
+            <div className="wc-blok-kop">
+              <div className="wc-getal">{WC.waarde.label}</div>
+              <h2>{WC.waarde.kop}</h2>
+              <p>{WC.waarde.sub}</p>
+            </div>
+            <div className="wc-velden">
+              {vak('winst')}
+            </div>
+            <WcUitkomst eigen={w.eigen} ontbreekt={w.ontbreekt} voorbeeldNaam={geladen} voet={<p className="wc-aanname">{WC.waarde.aanname}</p>}>
+              <div className="wc-waarde" aria-live="polite">
+                <small>{WC.waarde.ongeveer}</small> {gym.waardeLaag === gym.waardeHoog ? bedrag(gym.waardeLaag) : <React.Fragment>{bedrag(gym.waardeLaag)} <small>{WC.vervangen.tot}</small> {bedrag(gym.waardeHoog)}</React.Fragment>}
+              </div>
+              <dl className="wc-regels">
+                <div><dt>{WC.waarde.winstJaar}</dt><dd>{invoerBedrag(w.c.winst)} × 12 = {bedrag(gym.winstJaar)}</dd></div>
+                <div><dt>{WC.waarde.vervangenJaar}</dt><dd>{tot(gym.vervangenLaagJaar, gym.vervangenHoogJaar)}</dd></div>
+                <div><dt>{WC.waarde.over}</dt><dd>{gymOver}</dd></div>
+                <div><dt>{WC.waarde.drie}</dt><dd>{gymDrie}</dd></div>
+                <div><dt>{WC.waarde.vast}</dt><dd>{tot(WAARDE.inventaris + WAARDE.goodwillVan, WAARDE.inventaris + WAARDE.goodwillTot)}</dd></div>
+              </dl>
+              <p className="wc-vergelijk">{gym.overHoog <= 0 ? WC.waarde.nietsOver : WC.waarde.welOver}</p>
             </WcUitkomst>
           </div>
 
