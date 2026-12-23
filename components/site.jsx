@@ -4351,7 +4351,7 @@ function HeroNieuw() {
         background: 'radial-gradient(circle, rgba(16,185,129,.22), transparent 62%)', filter: 'blur(20px)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px)', backgroundSize: '26px 26px', pointerEvents: 'none', maskImage: 'linear-gradient(to bottom, #000, transparent 70%)', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent 70%)' }} />
 
-      <div className="wrap" style={{ position: 'relative', paddingTop: m ? 44 : 92, paddingBottom: m ? 48 : 104, textAlign: 'center' }}>
+      <div className="wrap" style={{ position: 'relative', paddingTop: m ? 44 : 80, paddingBottom: m ? 44 : 64, textAlign: 'center' }}>
         <div className="eyebrow eyebrow-dark" data-reveal style={{ marginBottom: m ? 16 : 22 }}>{h.eyebrow}</div>
         <SplitHeadline lines={h.headline} style={{ fontSize: 'clamp(38px, 8vw, 78px)', fontWeight: 800, letterSpacing: '-.04em', lineHeight: 1.02, color: '#fff', maxWidth: 940, margin: '0 auto' }} />
         <div data-reveal style={{ maxWidth: 690, margin: m ? '22px auto 0' : '28px auto 0', transitionDelay: '.2s' }}>
@@ -4364,8 +4364,8 @@ function HeroNieuw() {
         </div>
       </div>
 
-      <div style={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.08)', padding: '26px 0 34px' }}>
-        <div className="wrap"><p style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 600, letterSpacing: '.04em', color: 'rgba(255,255,255,.45)', marginBottom: 22 }}>Vertrouwd door Nederlandse en Belgische gyms</p></div>
+      <div className="marquee-hero" style={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.1)', padding: m ? '22px 0 28px' : '26px 0 34px' }}>
+        <div className="wrap"><p style={{ textAlign: 'center', fontSize: m ? 13.5 : 15, fontWeight: 600, letterSpacing: '.02em', color: 'rgba(255,255,255,.8)', marginBottom: m ? 18 : 24 }}><b style={{ color: '#fff' }}>{GO.trusted.length} gyms</b> in Nederland en België draaien op GymOps</p></div>
         <div className="marquee">
           <div className="marquee-track">
             {[...GO.trusted, ...GO.trusted].map((l, i) => (
@@ -4885,7 +4885,8 @@ function KlantLogos() {
       <div className="wrap">
         <div data-reveal style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto' }}>
           <div className="eyebrow" style={{ marginBottom: 16 }}>Klanten</div>
-          <h2 style={{ fontSize: 'clamp(26px,3.4vw,42px)', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.06, color: 'var(--ink)' }}>Deze gyms draaien nu op GymOps.</h2>
+          <h2 style={{ fontSize: 'clamp(26px,3.4vw,42px)', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.06, color: 'var(--ink)' }}>Deze {logos.length} gyms draaien nu op GymOps.</h2>
+          <p style={{ fontSize: m ? 16 : 18, lineHeight: 1.6, color: 'var(--fg2)', marginTop: 14 }}>Van CrossFit-boxen tot calisthenics en small group, in Nederland en België. Allemaal ingericht en begeleid door Jeroen en Bart.</p>
         </div>
         <div data-reveal-stagger style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: m ? 10 : 14, marginTop: m ? 26 : 40, maxWidth: 1000, marginLeft: 'auto', marginRight: 'auto' }}>
           {logos.map((l, i) => (
@@ -4893,6 +4894,9 @@ function KlantLogos() {
               <img src={GO.A + l.src} alt={l.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block', transform: l.scale ? `scale(${l.scale})` : undefined }} />
             </a>
           ))}
+        </div>
+        <div data-reveal style={{ textAlign: 'center', marginTop: m ? 22 : 30 }}>
+          <a href="/klanten" className="btn-soft">lees wat ze erover zeggen<Icon data-lucide="arrow-right"></Icon></a>
         </div>
       </div>
     </section>
@@ -5042,6 +5046,7 @@ function RoutekaartCta() {
           <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center', marginTop: 34 }}>
             <a href={BOOKING_URL} onClick={openLeadFormClick} className="btn btn-primary">{C.primary}<Icon data-lucide="arrow-right"></Icon></a>
           </div>
+          <p style={{ position: 'relative', fontSize: 15, color: 'rgba(255,255,255,.6)', marginTop: 22 }}>Net als <a href="/klanten" style={{ color: '#fff', textDecoration: 'underline', textUnderlineOffset: 3 }}>{GOP.klanten.trusted.length} andere gyms</a> in Nederland en België.</p>
         </div>
       </div>
     </section>
@@ -5074,6 +5079,7 @@ function HomeNieuwPage() {
       <Nav />
       <HeroNieuw />
       <Opening />
+      <KlantLogos />
       <ProductVoorbeeld demoUrl={BOOKING_URL} onDemoClick={openLeadFormClick} />
       <Oprichters />
       <DrieVragen />
@@ -5083,7 +5089,6 @@ function HomeNieuwPage() {
       <NietDownloaden />
       <StartVragen />
       <MentorTeaser />
-      <KlantLogos />
       <RoutekaartCta />
       <CtaFooter noCta />
     </React.Fragment>

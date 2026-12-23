@@ -379,6 +379,9 @@ img { display: block; max-width: 100%; }
 .mq-item { width: 130px; height: 46px; margin-right: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .mq-item img { max-height: 42px; max-width: 118px; object-fit: contain; filter: brightness(0) invert(1); opacity: .55; }
 @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Hero op de nieuwe homepage: de logo's groter en echt zichtbaar (de gewone .mq-item blijft voor de andere marquees) */
+.marquee-hero .mq-item { width: 156px; height: 58px; margin-right: 64px; }
+.marquee-hero .mq-item img { max-height: 54px; max-width: 142px; opacity: .92; }
 
 /* ---------- cards ---------- */
 .card { background: #fff; border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-card); }
@@ -465,6 +468,8 @@ details[open] .faq-chev { transform: rotate(180deg); }
   .marquee-track { animation-duration: 10s; }
   .mq-item { width: 104px; height: 38px; margin-right: 36px; }
   .mq-item img { max-height: 32px; max-width: 94px; }
+  .marquee-hero .mq-item { width: 120px; height: 44px; margin-right: 40px; }
+  .marquee-hero .mq-item img { max-height: 40px; max-width: 108px; }
 }
 
 /* mobile menu panel */
